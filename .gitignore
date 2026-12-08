@@ -1,0 +1,42 @@
+# Unity generated folders.
+# The leading slash limits these to the project root, so folders with the same
+# names inside Assets/ or Packages/ stay tracked.
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# IDE and tool folders
+.vs/
+.idea/
+.claude/
+
+# Generated solution and project files
+*.csproj
+*.sln
+*.slnx
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.suo
+
+# Debug symbols and crash reports
+*.pdb.meta
+*.mdb.meta
+sysinfo.txt
+mono_crash.*
+
+# Player builds
+*.apk
+*.aab
+*.unitypackage
+
+# OS files
+.DS_Store
+Thumbs.db

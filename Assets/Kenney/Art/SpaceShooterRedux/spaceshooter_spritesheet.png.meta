@@ -1,0 +1,494 @@
+fileFormatVersion: 2
+guid: b143144335820b147b36fb52d0d916e2
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -7010218000173511829
+    second: spaceshooter_spritesheet_0
+  - first:
+      213: -8304265244212726547
+    second: spaceshooter_spritesheet_1
+  - first:
+      213: -7737166154363468877
+    second: spaceshooter_spritesheet_2
+  - first:
+      213: 4043058123501938121
+    second: spaceshooter_spritesheet_3
+  - first:
+      213: -5217203957985049913
+    second: spaceshooter_spritesheet_4
+  - first:
+      213: -8894017435812640790
+    second: spaceshooter_spritesheet_5
+  - first:
+      213: 6102305936852266280
+    second: spaceshooter_spritesheet_6
+  - first:
+      213: -6152063625245696617
+    second: spaceshooter_spritesheet_7
+  - first:
+      213: 2732557860301895789
+    second: spaceshooter_spritesheet_8
+  - first:
+      213: 1176177461994606364
+    second: spaceshooter_spritesheet_9
+  - first:
+      213: -2880772099154069687
+    second: spaceshooter_spritesheet_10
+  - first:
+      213: -8107382293765238205
+    second: spaceshooter_spritesheet_11
+  - first:
+      213: 1235220767630331446
+    second: spaceshooter_spritesheet_12
+  - first:
+      213: -7289921295577280457
+    second: spaceshooter_spritesheet_13
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: spaceshooter_spritesheet_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 555
+        width: 526
+        height: 469
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b6bcb9dded3b6be90800000000000000
+      internalID: -7010218000173511829
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spaceshooter_spritesheet_1
+      rect:
+        serializedVersion: 2
+        x: 345
+        y: 789
+        width: 191
+        height: 235
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de4f31e12c251cc80800000000000000
+      internalID: -8304265244212726547
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spaceshooter_spritesheet_2
+      rect:
+        serializedVersion: 2
+        x: 534
+        y: 847
+        width: 53
+        height: 177
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3b38df8306010a490800000000000000
+      internalID: -7737166154363468877
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spaceshooter_spritesheet_3
+      rect:
+        serializedVersion: 2
+        x: 585
+        y: 879
+        width: 53
+        height: 145
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9c5279931f3db1830800000000000000
+      internalID: 4043058123501938121
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spaceshooter_spritesheet_4
+      rect:
+        serializedVersion: 2
+        x: 636
+        y: 889
+        width: 49
+        height: 135
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c20a8364a4c897b0800000000000000
+      internalID: -5217203957985049913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spaceshooter_spritesheet_5
+      rect:
+        serializedVersion: 2
+        x: 683
+        y: 900
+        width: 44
+        height: 124
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ae7c140c34a129480800000000000000
+      internalID: -8894017435812640790
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spaceshooter_spritesheet_6
+      rect:
+        serializedVersion: 2
+        x: 725
+        y: 903
+        width: 76
+        height: 121
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 82d26dc0beebfa450800000000000000
+      internalID: 6102305936852266280
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spaceshooter_spritesheet_7
+      rect:
+        serializedVersion: 2
+        x: 737
+        y: 486
+        width: 131
+        height: 482
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 79dd0a55aba7f9aa0800000000000000
+      internalID: -6152063625245696617
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spaceshooter_spritesheet_8
+      rect:
+        serializedVersion: 2
+        x: 767
+        y: 939
+        width: 101
+        height: 85
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d68fe7f65eefbe520800000000000000
+      internalID: 2732557860301895789
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spaceshooter_spritesheet_9
+      rect:
+        serializedVersion: 2
+        x: 517
+        y: 133
+        width: 180
+        height: 748
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c1f42078b2f925010800000000000000
+      internalID: 1176177461994606364
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spaceshooter_spritesheet_10
+      rect:
+        serializedVersion: 2
+        x: 673
+        y: 761
+        width: 45
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 947b01fe9017508d0800000000000000
+      internalID: -2880772099154069687
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spaceshooter_spritesheet_11
+      rect:
+        serializedVersion: 2
+        x: 674
+        y: 770
+        width: 87
+        height: 132
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 342d4d132cacc7f80800000000000000
+      internalID: -8107382293765238205
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spaceshooter_spritesheet_12
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 866
+        height: 724
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 63e8ac16eb2642110800000000000000
+      internalID: 1235220767630331446
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spaceshooter_spritesheet_13
+      rect:
+        serializedVersion: 2
+        x: 695
+        y: 661
+        width: 44
+        height: 102
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7309f80943ff4da90800000000000000
+      internalID: -7289921295577280457
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      spaceshooter_spritesheet_0: -7010218000173511829
+      spaceshooter_spritesheet_1: -8304265244212726547
+      spaceshooter_spritesheet_10: -2880772099154069687
+      spaceshooter_spritesheet_11: -8107382293765238205
+      spaceshooter_spritesheet_12: 1235220767630331446
+      spaceshooter_spritesheet_13: -7289921295577280457
+      spaceshooter_spritesheet_2: -7737166154363468877
+      spaceshooter_spritesheet_3: 4043058123501938121
+      spaceshooter_spritesheet_4: -5217203957985049913
+      spaceshooter_spritesheet_5: -8894017435812640790
+      spaceshooter_spritesheet_6: 6102305936852266280
+      spaceshooter_spritesheet_7: -6152063625245696617
+      spaceshooter_spritesheet_8: 2732557860301895789
+      spaceshooter_spritesheet_9: 1176177461994606364
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
