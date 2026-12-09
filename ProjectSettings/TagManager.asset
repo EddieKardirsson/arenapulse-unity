@@ -2,7 +2,7 @@
 %TAG !u! tag:unity3d.com,2011:
 --- !u!78 &1
 TagManager:
-  serializedVersion: 2
+  serializedVersion: 3
   tags: []
   layers:
   - Default
@@ -11,11 +11,11 @@ TagManager:
   - 
   - Water
   - UI
-  - 
-  - 
-  - 
-  - 
-  - 
+  - Player
+  - Enemy
+  - PlayerProjectile
+  - Pickup
+  - Wall
   - 
   - 
   - 
@@ -41,3 +41,20 @@ TagManager:
   - name: Default
     uniqueID: 0
     locked: 0
+  - name: Background
+    uniqueID: 102872663
+    locked: 0
+  - name: Props
+    uniqueID: 2415421968
+    locked: 0
+  - name: Entities
+    uniqueID: 4178185024
+    locked: 0
+  - name: Projectiles
+    uniqueID: 1622402348
+    locked: 0
+  - name: UI
+    uniqueID: 1839629563
+    locked: 0
+  m_RenderingLayers:
+  - Default
