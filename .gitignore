@@ -15,6 +15,7 @@
 .vs/
 .idea/
 .claude/
+.agents/
 
 # Generated solution and project files
 *.csproj
