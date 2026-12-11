@@ -27,7 +27,7 @@
   - Use the pre-split individual `.png` sprites directly (already imported as `Sprite (2D and UI)` under Universal 2D). Do not write sprite-sheet slicers.
 - **`Assets/Scripts/`:**
   - `Bridge/` — `GameBridge.cs` (`InitPayload`, `RunResultPayload`, JS interop).
-  - `Core/` — `GameManager.cs` (180s run timer, pause/level-up state machine, score/coin tracking), `ObjectPool.cs`.
+  - `Core/` — `GameManager.cs` (180s run timer, pause/level-up state machine, score/coin tracking), `GameObjectPool.cs`.
   - `Player/` — `PlayerController.cs`, `PlayerHealth.cs`, `WeaponController.cs`.
   - `Combat/` — `WeaponData.cs` (`ScriptableObject`), `Projectile.cs`, `EnemySpawner.cs`, `EnemyController.cs`, `PickupItem.cs`.
   - `UI/` — `HudController.cs`, `LevelUpPanel.cs`, `RunSummaryPanel.cs`, `PauseMenu.cs`.
