@@ -25,7 +25,7 @@ Transform:
   m_GameObject: {fileID: 2793353398438845404}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.57000005, y: -0.12, z: 0}
+  m_LocalPosition: {x: 0.65, y: -0.13, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -57,7 +57,7 @@ Transform:
   m_GameObject: {fileID: 5412865500414223744}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.3, y: -0.12, z: 0}
+  m_LocalPosition: {x: 0.38, y: -0.13, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -136,6 +136,7 @@ GameObject:
   - component: {fileID: 3454383620395487539}
   - component: {fileID: 2701675385289264756}
   - component: {fileID: 5713327589042210542}
+  - component: {fileID: 3301143997965070996}
   m_Layer: 6
   m_Name: Player
   m_TagString: Player
@@ -311,3 +312,27 @@ MonoBehaviour:
   maxHealth: 100
   invulnerabilityDuration: 0.6
   flashInterval: 0.08
+--- !u!114 &3301143997965070996
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7366046762100906714}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 057d84798030e8a49a0b4af494d1dcc1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ArenaPulse.Player.WeaponController
+  defaultWeapon: {fileID: 11400000, guid: 5dcdf009daf4250448b89bec064ebd75, type: 2}
+  availableWeapons:
+  - {fileID: 11400000, guid: 5dcdf009daf4250448b89bec064ebd75, type: 2}
+  - {fileID: 11400000, guid: d43d43796a705cf43aa5b48cb14fb95e, type: 2}
+  - {fileID: 11400000, guid: 13c42aa63ae4b244c863644df68141d3, type: 2}
+  projectilePrefab: {fileID: 644576268503542783, guid: 62248dbe3713f364ba975a40d542778f, type: 3}
+  muzzlePoint: {fileID: 4431363270069138588}
+  weaponVisualRenderer: {fileID: 6060701073438921893}
+  enemyLayer:
+    serializedVersion: 2
+    m_Bits: 128
+  initialPoolSize: 32
