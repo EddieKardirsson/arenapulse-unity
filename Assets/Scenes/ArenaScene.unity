@@ -17219,6 +17219,11 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!4 &1009930225 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8746107624156544616, guid: 579892c5f5b97384b9c3adee02ff5173, type: 3}
+  m_PrefabInstance: {fileID: 2000071583}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1038131499
 GameObject:
   m_ObjectHideFlags: 0
@@ -21005,6 +21010,79 @@ Tilemap:
     e31: 0
     e32: 0
     e33: 1
+--- !u!1 &1533438080
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1533438082}
+  - component: {fileID: 1533438081}
+  m_Layer: 0
+  m_Name: EnemySpawner
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1533438081
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1533438080}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3016db3dc0a6de641aef581607fef5fe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ArenaPulse.Combat.EnemySpawner
+  spawnEntries:
+  - enemyData: {fileID: 11400000, guid: e4e6b6e7f8d295440a6faa108738225e, type: 2}
+    enemyPrefab: {fileID: 4291745954399083499, guid: b4b183dd1731599479b0f3bb93e296c4, type: 3}
+    prewarmCount: 45
+    earlyWeight: 80
+    midWeight: 55
+    lateWeight: 45
+  - enemyData: {fileID: 11400000, guid: 1b0090c56bbc59e4ba5a2ce6ff496715, type: 2}
+    enemyPrefab: {fileID: 3552725764075420542, guid: 7d886097a9669254e86b73b77048adb6, type: 3}
+    prewarmCount: 25
+    earlyWeight: 20
+    midWeight: 30
+    lateWeight: 30
+  - enemyData: {fileID: 11400000, guid: 6bc59d9a2d0292f4f8ac06889eaab2ba, type: 2}
+    enemyPrefab: {fileID: 818101556419060266, guid: bcae8381b36245c458e298df3ee266ea, type: 3}
+    prewarmCount: 15
+    earlyWeight: 0
+    midWeight: 15
+    lateWeight: 25
+  playerTransform: {fileID: 1009930225}
+  mainCamera: {fileID: 1643731709}
+  arenaSpawnMin: {x: -18.8, y: -18.8}
+  arenaSpawnMax: {x: 18.8, y: 18.8}
+  offscreenMargin: 1.5
+  minDistanceFromPlayer: 7.5
+  initialSpawnInterval: 1.35
+  minimumSpawnInterval: 0.38
+  runDurationSeconds: 180
+  maxActiveEnemies: 80
+--- !u!4 &1533438082
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1533438080}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1593126662
 GameObject:
   m_ObjectHideFlags: 0
@@ -21640,3 +21718,4 @@ SceneRoots:
   - {fileID: 1669107423}
   - {fileID: 1165967152}
   - {fileID: 2000071583}
+  - {fileID: 1533438082}
