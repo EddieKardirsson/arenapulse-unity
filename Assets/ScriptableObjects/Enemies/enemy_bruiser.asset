@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d4aaaef33d586343a4748e77cb18458, type: 3}
+  m_Name: enemy_bruiser
+  m_EditorClassIdentifier: Assembly-CSharp::ArenaPulse.Combat.EnemyData
+  enemyCode: enemy_bruiser
+  displayName: Bruiser
+  maxHealth: 90
+  moveSpeed: 2.2
+  contactDamage: 22
+  knockbackResistance: 0.65
+  flankAngleDegrees: 0
+  xpReward: 20
+  coinReward: 4
+  coinDropChance: 0.75
+  sprite: {fileID: 8148867437652680873, guid: 48c5d53e51b75bf40bb44176fc120b29, type: 3}
+  tintColor: {r: 0.9843137, g: 0.7490196, b: 0.14117648, a: 1}
+  colliderRadius: 0.42
+  visualScale: 1.3
