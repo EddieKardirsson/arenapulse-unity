@@ -28,7 +28,7 @@
 - **`Assets/Scripts/`:**
   - `Bridge/` — `GameBridge.cs` (`InitPayload`, `RunResultPayload`, JS interop).
   - `Core/` — `GameManager.cs` (180s run timer, pause/level-up state machine, score/coin tracking), `GameObjectPool.cs`.
-  - `Player/` — `PlayerController.cs`, `PlayerHealth.cs`, `WeaponController.cs`.
+  - `Player/` — `PlayerController.cs`, `PlayerHealth.cs`, `PlayerExperience.cs`, `WeaponController.cs`.
   - `Combat/` — `WeaponData.cs` (`ScriptableObject`), `Projectile.cs`, `EnemyData.cs` (`ScriptableObject`), `EnemySpawner.cs`, `EnemyController.cs`, `PickupItem.cs`, `PickupSpawner.cs`.
   - `UI/` — `HudController.cs`, `LevelUpPanel.cs`, `RunSummaryPanel.cs`, `PauseMenu.cs`.
 - **`Assets/Plugins/WebGL/`:** `ArenaPulseBridge.jslib`.
