@@ -36,6 +36,11 @@ namespace ArenaPulse.Combat
         [SerializeField] private float runDurationSeconds = 180f;
         [SerializeField] private int maxActiveEnemies = 80;
 
+        [Header("Boss")]
+        [SerializeField] private GameObject bossPrefab;
+        [SerializeField, Range(0.1f, 0.95f)] private float bossSpawnTimeFraction = 0.6667f;
+        [SerializeField] private float bossActiveSpawnIntervalMultiplier = 1.6f;
+
         // Scratch buffers: sized once so spawning never allocates.
         private readonly int[] validSides = new int[4];
         private GameObjectPool[] pools;
@@ -44,6 +49,9 @@ namespace ArenaPulse.Combat
         private PlayerHealth playerHealth;
         private float spawnTimer;
         private bool spawningEnabled = true;
+        private GameObjectPool bossPool;
+        private BossController activeBoss;
+        private bool bossSpawnedThisRun;
 
         public int ActiveEnemyCount => activeEnemies != null ? activeEnemies.Count : 0;
         public float ElapsedTime { get; private set; }
@@ -67,6 +75,13 @@ namespace ArenaPulse.Combat
 
                 pools[i] = new GameObjectPool(spawnEntries[i].enemyPrefab);
                 pools[i].Prewarm(spawnEntries[i].prewarmCount);
+            }
+
+            if (bossPrefab != null)
+            {
+                // Created up front so the boss is never instantiated mid-wave.
+                bossPool = new GameObjectPool(bossPrefab);
+                bossPool.Prewarm(1);
             }
 
             spawnTimer = initialSpawnInterval;
@@ -124,6 +139,8 @@ namespace ArenaPulse.Combat
                 return;
             }
 
+            TrySpawnBoss();
+
             if (spawnTimer > 0f)
             {
                 spawnTimer -= Time.deltaTime;
@@ -131,7 +148,8 @@ namespace ArenaPulse.Combat
 
             if (spawnTimer <= 0f && TrySpawn())
             {
-                spawnTimer = CurrentSpawnInterval;
+                bool bossAlive = activeBoss != null && activeBoss.IsAlive;
+                spawnTimer = CurrentSpawnInterval * (bossAlive ? bossActiveSpawnIntervalMultiplier : 1f);
             }
         }
 
@@ -152,8 +170,39 @@ namespace ArenaPulse.Combat
             }
 
             activeEnemies.Clear();
+            bossPool?.ReturnAll();
+            activeBoss = null;
+            bossSpawnedThisRun = false;
             ElapsedTime = 0f;
             spawnTimer = initialSpawnInterval;
+        }
+
+        private void TrySpawnBoss()
+        {
+            if (bossSpawnedThisRun || bossPool == null)
+            {
+                return;
+            }
+
+            // The run clock belongs to GameManager. This spawner's own clock stops at runDurationSeconds,
+            // so it could not reach the threshold of a longer run.
+            GameManager manager = GameManager.Instance;
+            float elapsed = manager != null ? manager.ElapsedTimeSeconds : ElapsedTime;
+            float duration = manager != null ? manager.TargetDurationSeconds : runDurationSeconds;
+            if (elapsed < duration * bossSpawnTimeFraction)
+            {
+                return;
+            }
+
+            GameObject instance = bossPool.Get(PickSpawnPoint(), Quaternion.identity);
+            if (!instance.TryGetComponent(out activeBoss))
+            {
+                bossPool.Return(instance);
+                return;
+            }
+
+            bossSpawnedThisRun = true;
+            activeBoss.Initialize(playerTransform);
         }
 
         private bool TrySpawn()

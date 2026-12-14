@@ -28874,6 +28874,9 @@ MonoBehaviour:
   minimumSpawnInterval: 0.38
   runDurationSeconds: 180
   maxActiveEnemies: 80
+  bossPrefab: {fileID: 3945534894314435035, guid: 7555ec8e6e0d5ee4bad355ed15b08c96, type: 3}
+  bossSpawnTimeFraction: 0.6667
+  bossActiveSpawnIntervalMultiplier: 1.6
 --- !u!4 &1533438082
 Transform:
   m_ObjectHideFlags: 0
