@@ -137,6 +137,7 @@ GameObject:
   - component: {fileID: 2701675385289264756}
   - component: {fileID: 5713327589042210542}
   - component: {fileID: 3301143997965070996}
+  - component: {fileID: 6362534473771003673}
   m_Layer: 6
   m_Name: Player
   m_TagString: Player
@@ -336,3 +337,19 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 128
   initialPoolSize: 32
+--- !u!114 &6362534473771003673
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7366046762100906714}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d2e3a3b41b46b74798c6c308e7a728f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ArenaPulse.Player.PlayerExperience
+  startingLevel: 1
+  baseXpToLevel: 25
+  linearXpGrowth: 15
+  exponentialXpFactor: 1.12

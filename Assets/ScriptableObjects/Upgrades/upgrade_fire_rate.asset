@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e18064fa8e599f4b8d5a5f355cfa319, type: 3}
+  m_Name: upgrade_fire_rate
+  m_EditorClassIdentifier: Assembly-CSharp::ArenaPulse.Combat.UpgradeData
+  upgradeCode: upgrade_fire_rate
+  displayName: Rapid Cycling
+  description: +18% Fire Rate
+  upgradeType: 1
+  value: 0.18
+  maxStacks: 0
+  icon: {fileID: 21300000, guid: 485f02ad819080c4996af27a97b6f3a3, type: 3}
+  accentColor: {r: 0.21960784, g: 0.7411765, b: 0.972549, a: 1}

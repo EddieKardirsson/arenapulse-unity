@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d4aaaef33d586343a4748e77cb18458, type: 3}
+  m_Name: enemy_stalker
+  m_EditorClassIdentifier: Assembly-CSharp::ArenaPulse.Combat.EnemyData
+  enemyCode: enemy_stalker
+  displayName: Stalker
+  maxHealth: 35
+  moveSpeed: 4
+  contactDamage: 12
+  knockbackResistance: 0.2
+  flankAngleDegrees: 28
+  xpReward: 10
+  coinReward: 2
+  coinDropChance: 0.4
+  sprite: {fileID: -7443983602517512024, guid: ffa938b42c06e6a4187af973df557743, type: 3}
+  tintColor: {r: 0.7529412, g: 0.5176471, b: 0.9882353, a: 1}
+  colliderRadius: 0.38
+  visualScale: 1
