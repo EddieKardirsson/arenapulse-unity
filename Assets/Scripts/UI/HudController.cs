@@ -1,4 +1,5 @@
 using ArenaPulse.Bridge;
+using ArenaPulse.Combat;
 using ArenaPulse.Core;
 using ArenaPulse.Player;
 using TMPro;
@@ -9,7 +10,8 @@ using UnityEngine.UI;
 namespace ArenaPulse.UI
 {
     /// <summary>
-    /// The in-run HUD: health, XP and level, countdown, kill and coin counters, pilot name and pause button.
+    /// The in-run HUD: health, XP and level, countdown, kill and coin counters, pilot name, pause button
+    /// and the boss health bar.
     /// Text is only rewritten when a displayed number changes, using TMP's allocation-free numeric SetText.
     /// </summary>
     public class HudController : MonoBehaviour
@@ -47,7 +49,14 @@ namespace ArenaPulse.UI
         [SerializeField] private Sprite pauseSprite;
         [SerializeField] private Sprite resumeSprite;
 
+        [Header("Boss")]
+        [SerializeField] private GameObject bossHealthRoot;
+        [SerializeField] private Image bossHpFillImage;
+        [SerializeField] private TMP_Text bossNameText;
+        [SerializeField] private TMP_Text bossHpValueText;
+
         private GameBridge subscribedBridge;
+        private BossController trackedBoss;
         private bool started;
 
         private int lastDisplayedSeconds;
@@ -58,6 +67,8 @@ namespace ArenaPulse.UI
         private int lastLevel;
         private int lastKills;
         private int lastCoins;
+        private int lastBossHp;
+        private int lastBossMaxHp;
 
         private void Awake()
         {
@@ -84,6 +95,10 @@ namespace ArenaPulse.UI
                 gameManager.OnRunStateChanged += HandleRunStateChanged;
             }
 
+            BossController.OnBossSpawned += HandleBossSpawned;
+            BossController.OnBossHealthChanged += HandleBossHealthChanged;
+            BossController.OnBossDefeated += HandleBossDefeated;
+
             TrySubscribeBridge();
 
             // Catches up on anything that changed while the HUD was disabled.
@@ -105,6 +120,10 @@ namespace ArenaPulse.UI
                 gameManager.OnCoinsChanged -= HandleCoinsChanged;
                 gameManager.OnRunStateChanged -= HandleRunStateChanged;
             }
+
+            BossController.OnBossSpawned -= HandleBossSpawned;
+            BossController.OnBossHealthChanged -= HandleBossHealthChanged;
+            BossController.OnBossDefeated -= HandleBossDefeated;
 
             if (subscribedBridge != null)
             {
@@ -226,6 +245,62 @@ namespace ArenaPulse.UI
             if (pauseButton != null)
             {
                 pauseButton.interactable = state == RunState.Playing || state == RunState.Paused;
+            }
+
+            // Playing is also what resuming from pause raises, so only hide if the boss really is gone.
+            // A restart has already returned it to its pool by the time this runs.
+            if (state == RunState.Playing && (trackedBoss == null || !trackedBoss.isActiveAndEnabled))
+            {
+                HideBossHealth();
+            }
+        }
+
+        private void HandleBossSpawned(BossController boss)
+        {
+            trackedBoss = boss;
+            lastBossHp = lastBossMaxHp = -1;
+
+            if (bossNameText != null)
+            {
+                bossNameText.text = boss.BossDisplayName;
+            }
+
+            HandleBossHealthChanged(boss.CurrentHealth, boss.MaxHealth);
+
+            if (bossHealthRoot != null)
+            {
+                bossHealthRoot.SetActive(true);
+            }
+        }
+
+        private void HandleBossHealthChanged(float current, float max)
+        {
+            if (bossHpFillImage != null)
+            {
+                bossHpFillImage.fillAmount = max > 0f ? Mathf.Clamp01(current / max) : 0f;
+            }
+
+            int hp = Mathf.CeilToInt(current);
+            int maxHp = Mathf.CeilToInt(max);
+            if (bossHpValueText != null && (hp != lastBossHp || maxHp != lastBossMaxHp))
+            {
+                lastBossHp = hp;
+                lastBossMaxHp = maxHp;
+                bossHpValueText.SetText("{0} / {1}", hp, maxHp);
+            }
+        }
+
+        private void HandleBossDefeated(BossController boss)
+        {
+            HideBossHealth();
+        }
+
+        private void HideBossHealth()
+        {
+            trackedBoss = null;
+            if (bossHealthRoot != null)
+            {
+                bossHealthRoot.SetActive(false);
             }
         }
 

@@ -31,6 +31,7 @@
   - `Player/` — `PlayerController.cs`, `PlayerHealth.cs`, `PlayerExperience.cs`, `WeaponController.cs`.
   - `Combat/` — `WeaponData.cs` (`ScriptableObject`), `Projectile.cs`, `EnemyData.cs` (`ScriptableObject`), `EnemySpawner.cs`, `EnemyController.cs`, `BossController.cs`, `PickupItem.cs`, `PickupSpawner.cs`, `UpgradeData.cs` (`ScriptableObject`).
   - `UI/` — `HudController.cs`, `LevelUpPanel.cs`, `RunSummaryPanel.cs`, `PauseMenu.cs`.
+- **`Assets/Sprites/`:** Project-made sprites that the Kenney packs do not cover (e.g. `WhiteSquare.png`).
 - **`Assets/Fonts/`:** TextMesh Pro font assets generated from the Kenney Future fonts.
 - **`Assets/Plugins/WebGL/`:** `ArenaPulseBridge.jslib`.
 - **`Assets/ScriptableObjects/`:** Weapon, perk, enemy, and upgrade definitions.
