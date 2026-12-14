@@ -25,7 +25,13 @@ namespace ArenaPulse.Core
         private const float PointsPerSecond = 5f;
         private const int VictoryBonus = 1000;
 
+        private const string FallbackWeaponCode = "weapon_pulse_blaster";
+
         [SerializeField] private float defaultRunDuration = 180f;
+        [Tooltip("Time between the boss dying and the victory screen.")]
+        [SerializeField] private float bossDefeatVictoryDelay = 1.25f;
+        [Tooltip("How long the boss's loot lies still before it is pulled in.")]
+        [SerializeField] private float bossLootAttractDelay = 0.35f;
         [SerializeField] private PlayerHealth playerHealth;
         [SerializeField] private PlayerExperience playerExperience;
         [SerializeField] private PlayerController playerController;
@@ -37,6 +43,9 @@ namespace ArenaPulse.Core
         private PlayerHealth subscribedHealth;
         private GameBridge subscribedBridge;
         private Rigidbody2D playerBody;
+        private bool bossVictoryPending;
+        private bool bossLootAttracted;
+        private float bossCelebrationTime;
 
         public static GameManager Instance { get; private set; }
 
@@ -48,6 +57,8 @@ namespace ArenaPulse.Core
         public int CoinsEarned { get; private set; }
         public int CurrentScore { get; private set; }
         public bool IsRunOver => CurrentState == RunState.Victory || CurrentState == RunState.Defeat;
+        public RunResultPayload LastRunResult { get; private set; }
+        public bool HasRunResult { get; private set; }
 
         public event Action<RunState> OnRunStateChanged;
 
@@ -57,6 +68,7 @@ namespace ArenaPulse.Core
         public event Action<int> OnKillsChanged;
         public event Action<int> OnCoinsChanged;
         public event Action<int> OnScoreChanged;
+        public event Action<RunResultPayload> OnRunResultGenerated;
 
         private void Awake()
         {
@@ -75,6 +87,7 @@ namespace ArenaPulse.Core
         {
             EnemyController.OnAnyEnemyDied += HandleEnemyDied;
             PickupItem.OnAnyPickupCollected += HandlePickupCollected;
+            BossController.OnBossDefeated += HandleBossDefeated;
 
             if (playerHealth != null)
             {
@@ -89,6 +102,7 @@ namespace ArenaPulse.Core
         {
             EnemyController.OnAnyEnemyDied -= HandleEnemyDied;
             PickupItem.OnAnyPickupCollected -= HandlePickupCollected;
+            BossController.OnBossDefeated -= HandleBossDefeated;
 
             if (subscribedHealth != null)
             {
@@ -137,14 +151,23 @@ namespace ArenaPulse.Core
 
             if (ElapsedTimeSeconds >= TargetDurationSeconds)
             {
-                EndRun(true);
+                TriggerVictory();
                 return;
+            }
+
+            if (bossVictoryPending)
+            {
+                UpdateBossCelebration();
+                if (IsRunOver)
+                {
+                    return;
+                }
             }
 
             RecalculateScore();   // the survival part of the score grows with the clock
         }
 
-        /// <summary>Ends the run as won. Public so a later boss encounter can decide when that happens.</summary>
+        /// <summary>Ends the run as won: the clock ran out or the boss is dead.</summary>
         public void TriggerVictory()
         {
             EndRun(true);
@@ -181,6 +204,11 @@ namespace ArenaPulse.Core
             EnemiesDefeated = 0;
             CoinsEarned = 0;
             CurrentScore = 0;
+            LastRunResult = null;
+            HasRunResult = false;
+            bossVictoryPending = false;
+            if (playerHealth != null) playerHealth.IsDamageImmune = false;
+            if (levelUpPanel != null) levelUpPanel.IsSuppressed = false;
 
             ResetPlayerPose();
 
@@ -205,6 +233,10 @@ namespace ArenaPulse.Core
                 return;
             }
 
+            // Before the state changes, so the boss loot still in flight counts towards the run.
+            if (survived && bossVictoryPending && pickupSpawner != null) pickupSpawner.CollectAllActive();
+            bossVictoryPending = false;
+
             CurrentState = survived ? RunState.Victory : RunState.Defeat;
 
             if (enemySpawner != null) enemySpawner.SetSpawningEnabled(false);
@@ -214,7 +246,73 @@ namespace ArenaPulse.Core
 
             RecalculateScore();
             Time.timeScale = 0f;
+            GenerateRunResult(survived);   // ready before the state change opens the summary screen
             OnRunStateChanged?.Invoke(CurrentState);
+        }
+
+        private void GenerateRunResult(bool survived)
+        {
+            GameBridge bridge = GameBridge.Instance;
+            InitPayload init = bridge != null ? bridge.CurrentInitPayload : null;
+            WeaponData weapon = weaponController != null ? weaponController.ActiveWeapon : null;
+
+            LastRunResult = new RunResultPayload
+            {
+                runSessionId = init != null && !string.IsNullOrEmpty(init.runSessionId)
+                    ? init.runSessionId
+                    : Guid.NewGuid().ToString(),
+                survived = survived,
+                durationSeconds = Mathf.FloorToInt(ElapsedTimeSeconds),
+                enemiesDefeated = EnemiesDefeated,
+                coinsEarned = CoinsEarned,
+                score = CurrentScore,
+                finalLevel = playerExperience != null ? playerExperience.CurrentLevel : 1,
+                weaponUsedCode = weapon != null && !string.IsNullOrEmpty(weapon.weaponCode)
+                    ? weapon.weaponCode
+                    : FallbackWeaponCode,
+                completedAtUtc = DateTime.UtcNow.ToString("O")
+            };
+
+            HasRunResult = true;
+            OnRunResultGenerated?.Invoke(LastRunResult);
+        }
+
+        private void HandleBossDefeated(BossController boss)
+        {
+            if (IsRunOver || bossVictoryPending)
+            {
+                return;
+            }
+
+            EnemiesDefeated++;
+            OnKillsChanged?.Invoke(EnemiesDefeated);
+            RecalculateScore();
+
+            bossVictoryPending = true;
+            bossLootAttracted = false;
+            bossCelebrationTime = 0f;
+
+            // The fight is won: nothing may now kill the player or interrupt with upgrade cards.
+            if (enemySpawner != null) enemySpawner.SetSpawningEnabled(false);
+            if (playerHealth != null) playerHealth.IsDamageImmune = true;
+            if (levelUpPanel != null) levelUpPanel.IsSuppressed = true;
+        }
+
+        // Attraction waits for Update, by which time the loot exists whichever handler ran first.
+        private void UpdateBossCelebration()
+        {
+            bossCelebrationTime += Time.deltaTime;
+
+            if (!bossLootAttracted && bossCelebrationTime >= bossLootAttractDelay)
+            {
+                bossLootAttracted = true;
+                if (pickupSpawner != null) pickupSpawner.AttractAllActive();
+            }
+
+            if (bossCelebrationTime >= bossDefeatVictoryDelay)
+            {
+                TriggerVictory();
+            }
         }
 
         private void RecalculateScore()

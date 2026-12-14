@@ -8,6 +8,10 @@ namespace ArenaPulse.Combat
 {
     public class PickupSpawner : MonoBehaviour
     {
+        // Two rings, so the boss's gems and coins do not stack on each other.
+        private const float BossGemRingRadius = 0.9f;
+        private const float BossCoinRingRadius = 0.5f;
+
         [SerializeField] private GameObject xpGemPrefab;
         [SerializeField] private GameObject coinPrefab;
         [SerializeField] private Transform playerTransform;
@@ -40,11 +44,13 @@ namespace ArenaPulse.Combat
         private void OnEnable()
         {
             EnemyController.OnAnyEnemyDied += HandleEnemyDied;
+            BossController.OnBossDefeated += HandleBossDefeated;
         }
 
         private void OnDisable()
         {
             EnemyController.OnAnyEnemyDied -= HandleEnemyDied;
+            BossController.OnBossDefeated -= HandleBossDefeated;
         }
 
         private void Start()
@@ -64,6 +70,13 @@ namespace ArenaPulse.Combat
         {
             Attract(xpGems);
             Attract(coins);
+        }
+
+        /// <summary>Banks every pickup still on the floor, so none is lost when a run is won.</summary>
+        public void CollectAllActive()
+        {
+            CollectAll(xpGems);
+            CollectAll(coins);
         }
 
         /// <summary>Returns every pickup to its pool (run restart).</summary>
@@ -90,7 +103,33 @@ namespace ArenaPulse.Combat
             }
         }
 
+        private void HandleBossDefeated(BossController boss)
+        {
+            Vector2 origin = boss.transform.position;
+            DropRing(xpGemPool, xpGems, boss.BonusXpBurstCount, boss.BonusXpPerGem, origin, BossGemRingRadius);
+            DropRing(coinPool, coins, boss.BonusCoinBurstCount, boss.BonusCoinsPerPickup, origin,
+                BossCoinRingRadius);
+        }
+
+        private void DropRing(GameObjectPool pool, HashSet<PickupItem> items, int count, int reward,
+            Vector2 origin, float radius)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                float angle = i * 2f * Mathf.PI / count;
+                Vector2 offset = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius;
+                Place(pool, items, reward, origin + offset);
+            }
+        }
+
         private void Drop(GameObjectPool pool, HashSet<PickupItem> items, int reward, Vector2 origin)
+        {
+            Vector2 scatter = new Vector2(Random.Range(-dropScatter, dropScatter),
+                Random.Range(-dropScatter, dropScatter));
+            Place(pool, items, reward, origin + scatter);
+        }
+
+        private void Place(GameObjectPool pool, HashSet<PickupItem> items, int reward, Vector2 position)
         {
             // Never instantiate mid-wave: with an empty pool, merge into a pickup already on the floor.
             if (pool.AvailableCount == 0)
@@ -105,9 +144,8 @@ namespace ArenaPulse.Combat
                 }
             }
 
-            Vector2 position = origin;
-            position.x = Mathf.Clamp(position.x + Random.Range(-dropScatter, dropScatter), -dropBounds, dropBounds);
-            position.y = Mathf.Clamp(position.y + Random.Range(-dropScatter, dropScatter), -dropBounds, dropBounds);
+            position.x = Mathf.Clamp(position.x, -dropBounds, dropBounds);
+            position.y = Mathf.Clamp(position.y, -dropBounds, dropBounds);
 
             GameObject instance = pool.Get(position, Quaternion.identity);
             if (!instance.TryGetComponent(out PickupItem item))
@@ -127,6 +165,17 @@ namespace ArenaPulse.Combat
                 if (item.gameObject.activeSelf)
                 {
                     item.Attract();
+                }
+            }
+        }
+
+        private static void CollectAll(HashSet<PickupItem> items)
+        {
+            foreach (PickupItem item in items)
+            {
+                if (item.gameObject.activeSelf)
+                {
+                    item.Collect();
                 }
             }
         }

@@ -83,6 +83,19 @@ namespace ArenaPulse.Combat
             isMagnetized = true;
         }
 
+        /// <summary>Banks the reward immediately, wherever the pickup is.</summary>
+        public void Collect()
+        {
+            if (collected)
+            {
+                return;
+            }
+
+            int collectedValue = Value;
+            ReturnToPool();
+            OnAnyPickupCollected?.Invoke(pickupType, collectedValue);
+        }
+
         public void ReturnToPool()
         {
             collected = true;
@@ -138,9 +151,7 @@ namespace ArenaPulse.Combat
                 return;
             }
 
-            int collectedValue = Value;
-            ReturnToPool();
-            OnAnyPickupCollected?.Invoke(pickupType, collectedValue);
+            Collect();
         }
     }
 }

@@ -43,8 +43,26 @@ namespace ArenaPulse.UI
         private readonly List<UpgradeData> eligible = new List<UpgradeData>();
         private readonly List<UpgradeData> options = new List<UpgradeData>();
         private int lastSelectionFrame = -1;
+        private bool isSuppressed;
 
         public bool IsOpen { get; private set; }
+
+        /// <summary>While set, levels are still gained but no cards are offered.</summary>
+        public bool IsSuppressed
+        {
+            get => isSuppressed;
+            set
+            {
+                isSuppressed = value;
+
+                // Only when open: closing the modal also sets timeScale back to 1.
+                if (value && IsOpen)
+                {
+                    Dismiss();
+                }
+            }
+        }
+
         public int PendingLevelCount => pendingLevels.Count;
         public int OptionCount => options.Count;
 
@@ -139,6 +157,7 @@ namespace ArenaPulse.UI
         /// <summary>Forgets every picked upgrade and restores the base stats, for a run restart.</summary>
         public void ResetUpgrades()
         {
+            isSuppressed = false;
             pendingLevels.Clear();
             stacks.Clear();
             CloseModal();
@@ -168,6 +187,11 @@ namespace ArenaPulse.UI
 
         private void HandleLevelUp(int newLevel)
         {
+            if (isSuppressed)
+            {
+                return;
+            }
+
             pendingLevels.Enqueue(newLevel);
             if (!IsOpen)
             {

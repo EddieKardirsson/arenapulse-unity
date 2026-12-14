@@ -30,6 +30,9 @@ namespace ArenaPulse.Player
         public bool IsInvulnerable => invulnerabilityTimer > 0f;
         public bool IsDead { get; private set; }
 
+        /// <summary>Blocks all damage, e.g. while a won run is still playing out.</summary>
+        public bool IsDamageImmune { get; set; }
+
         /// <summary>Raised with (currentHealth, maxHealth) on every change, including the initial value.</summary>
         public event Action<float, float> OnHealthChanged;
 
@@ -79,7 +82,7 @@ namespace ArenaPulse.Player
 
         public void TakeDamage(float amount)
         {
-            if (IsDead || IsInvulnerable || amount <= 0f)
+            if (IsDead || IsDamageImmune || IsInvulnerable || amount <= 0f)
             {
                 return;
             }
@@ -140,6 +143,7 @@ namespace ArenaPulse.Player
             maxHealth = baseMaxHealth;
             CurrentHealth = maxHealth;
             IsDead = false;
+            IsDamageImmune = false;
             invulnerabilityTimer = 0f;
             flashTimer = 0f;
             flashDimmed = false;
