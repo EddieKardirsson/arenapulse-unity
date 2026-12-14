@@ -134,6 +134,25 @@ namespace ArenaPulse.Player
             OnHealthChanged?.Invoke(CurrentHealth, maxHealth);
         }
 
+        /// <summary>Full revive for a new run: base max health, full HP, not dead, movement restored.</summary>
+        public void ResetHealth()
+        {
+            maxHealth = baseMaxHealth;
+            CurrentHealth = maxHealth;
+            IsDead = false;
+            invulnerabilityTimer = 0f;
+            flashTimer = 0f;
+            flashDimmed = false;
+            SetAlpha(1f);
+
+            if (playerController != null)
+            {
+                playerController.enabled = true;
+            }
+
+            OnHealthChanged?.Invoke(CurrentHealth, maxHealth);
+        }
+
         private void Die()
         {
             IsDead = true;

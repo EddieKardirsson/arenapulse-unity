@@ -110,6 +110,13 @@ namespace ArenaPulse.Player
             }
         }
 
+        /// <summary>Clears shots still in flight and readies the weapon, for a run restart.</summary>
+        public void ResetWeapon()
+        {
+            projectilePool.ReturnAll();
+            fireTimer = 0f;
+        }
+
         private void Update()
         {
             if (ActiveWeapon == null || (playerHealth != null && playerHealth.IsDead))

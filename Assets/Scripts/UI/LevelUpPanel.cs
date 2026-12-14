@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using ArenaPulse.Combat;
+using ArenaPulse.Core;
 using ArenaPulse.Player;
 using TMPro;
 using UnityEngine;
@@ -128,6 +129,13 @@ namespace ArenaPulse.UI
             }
         }
 
+        /// <summary>Drops any queued level-ups and closes the modal, keeping the upgrades already picked.</summary>
+        public void Dismiss()
+        {
+            pendingLevels.Clear();
+            CloseModal();
+        }
+
         /// <summary>Forgets every picked upgrade and restores the base stats, for a run restart.</summary>
         public void ResetUpgrades()
         {
@@ -169,6 +177,14 @@ namespace ArenaPulse.UI
 
         private void PresentNext()
         {
+            bool runOver = GameManager.Instance != null && GameManager.Instance.IsRunOver;
+            if (runOver)
+            {
+                // No CloseModal here: it would unfreeze the finished run.
+                pendingLevels.Clear();
+                return;
+            }
+
             if (pendingLevels.Count == 0 || (playerHealth != null && playerHealth.IsDead))
             {
                 pendingLevels.Clear();
