@@ -17,6 +17,8 @@ namespace ArenaPulse.Player
         private Rigidbody2D rb;
         private Vector2 moveInput;
 
+        public float MoveSpeedMultiplier { get; set; } = 1f;
+
         private void Awake()
         {
             rb = GetComponent<Rigidbody2D>();
@@ -46,7 +48,7 @@ namespace ArenaPulse.Player
 
         private void FixedUpdate()
         {
-            rb.linearVelocity = moveInput * moveSpeed;
+            rb.linearVelocity = moveInput * (moveSpeed * MoveSpeedMultiplier);
         }
 
         private static Vector2 ReadMoveInput()

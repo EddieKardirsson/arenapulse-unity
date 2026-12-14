@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e18064fa8e599f4b8d5a5f355cfa319, type: 3}
+  m_Name: upgrade_max_health
+  m_EditorClassIdentifier: Assembly-CSharp::ArenaPulse.Combat.UpgradeData
+  upgradeCode: upgrade_max_health
+  displayName: Nano-Plating
+  description: +25 Max HP & Restore 25 HP
+  upgradeType: 4
+  value: 25
+  maxStacks: 0
+  icon: {fileID: 21300000, guid: bdd30c573b2113841a50189cee7eec6b, type: 3}
+  accentColor: {r: 0.9843137, g: 0.44313726, b: 0.52156866, a: 1}

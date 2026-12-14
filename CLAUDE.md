@@ -29,8 +29,9 @@
   - `Bridge/` — `GameBridge.cs` (`InitPayload`, `RunResultPayload`, JS interop).
   - `Core/` — `GameManager.cs` (180s run timer, pause/level-up state machine, score/coin tracking), `GameObjectPool.cs`.
   - `Player/` — `PlayerController.cs`, `PlayerHealth.cs`, `PlayerExperience.cs`, `WeaponController.cs`.
-  - `Combat/` — `WeaponData.cs` (`ScriptableObject`), `Projectile.cs`, `EnemyData.cs` (`ScriptableObject`), `EnemySpawner.cs`, `EnemyController.cs`, `PickupItem.cs`, `PickupSpawner.cs`.
+  - `Combat/` — `WeaponData.cs` (`ScriptableObject`), `Projectile.cs`, `EnemyData.cs` (`ScriptableObject`), `EnemySpawner.cs`, `EnemyController.cs`, `PickupItem.cs`, `PickupSpawner.cs`, `UpgradeData.cs` (`ScriptableObject`).
   - `UI/` — `HudController.cs`, `LevelUpPanel.cs`, `RunSummaryPanel.cs`, `PauseMenu.cs`.
+- **`Assets/Fonts/`:** TextMesh Pro font assets generated from the Kenney Future fonts.
 - **`Assets/Plugins/WebGL/`:** `ArenaPulseBridge.jslib`.
 - **`Assets/ScriptableObjects/`:** Weapon, perk, enemy, and upgrade definitions.
 - **`Assets/Prefabs/` & `Assets/Scenes/`:** Reusable prefabs and the main `ArenaScene.unity`.

@@ -74,6 +74,10 @@ namespace ArenaPulse.Combat
 
         private void OnEnable()
         {
+            // Both are lost, and Awake is not rerun, if scripts reload during Play Mode in the Editor.
+            activeEnemies ??= new Dictionary<EnemyController, GameObjectPool>(maxActiveEnemies);
+            staleEnemies ??= new List<EnemyController>(maxActiveEnemies);
+
             EnemyController.OnAnyEnemyDied += HandleEnemyDied;
             PruneStaleEnemies();
         }

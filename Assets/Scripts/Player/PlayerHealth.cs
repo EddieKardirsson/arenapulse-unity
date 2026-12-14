@@ -23,6 +23,7 @@ namespace ArenaPulse.Player
         private float invulnerabilityTimer;
         private float flashTimer;
         private bool flashDimmed;
+        private float baseMaxHealth;
 
         public float CurrentHealth { get; private set; }
         public float MaxHealth => maxHealth;
@@ -43,6 +44,7 @@ namespace ArenaPulse.Player
 
             // Valid before Start so early damage or readers never see zero; the event itself fires in Start.
             CurrentHealth = maxHealth;
+            baseMaxHealth = maxHealth;
         }
 
         private void Start()
@@ -105,6 +107,30 @@ namespace ArenaPulse.Player
             }
 
             CurrentHealth = Mathf.Min(CurrentHealth + amount, maxHealth);
+            OnHealthChanged?.Invoke(CurrentHealth, maxHealth);
+        }
+
+        public void IncreaseMaxHealth(float bonusAmount, bool healBySameAmount = true)
+        {
+            if (IsDead || bonusAmount <= 0f)
+            {
+                return;
+            }
+
+            maxHealth += bonusAmount;
+            if (healBySameAmount)
+            {
+                CurrentHealth = Mathf.Min(CurrentHealth + bonusAmount, maxHealth);
+            }
+
+            OnHealthChanged?.Invoke(CurrentHealth, maxHealth);
+        }
+
+        /// <summary>Removes every max health bonus (run restarts). Does not revive or heal.</summary>
+        public void ResetMaxHealth()
+        {
+            maxHealth = baseMaxHealth;
+            CurrentHealth = Mathf.Min(CurrentHealth, maxHealth);
             OnHealthChanged?.Invoke(CurrentHealth, maxHealth);
         }
 
