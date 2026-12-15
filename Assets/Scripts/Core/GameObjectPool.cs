@@ -13,6 +13,7 @@ namespace ArenaPulse.Core
         private readonly Transform container;
         private readonly Queue<GameObject> available = new Queue<GameObject>();
         private readonly HashSet<GameObject> pooled = new HashSet<GameObject>();
+        private readonly List<GameObject> created = new List<GameObject>();
 
         public int AvailableCount => available.Count;
         public int TotalCreated { get; private set; }
@@ -72,9 +73,19 @@ namespace ArenaPulse.Core
             available.Enqueue(instance);
         }
 
+        /// <summary>Returns every instance this pool has handed out.</summary>
+        public void ReturnAll()
+        {
+            for (int i = 0; i < created.Count; i++)
+            {
+                Return(created[i]);   // ignores the ones already pooled or destroyed
+            }
+        }
+
         private GameObject CreateInstance()
         {
             GameObject instance = Object.Instantiate(prefab, container);
+            created.Add(instance);
             pooled.Add(instance);
             TotalCreated++;
             return instance;

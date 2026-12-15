@@ -1,3 +1,4 @@
+using System;
 using ArenaPulse.Bridge;
 using ArenaPulse.Combat;
 using ArenaPulse.Core;
@@ -24,6 +25,9 @@ namespace ArenaPulse.Player
         private PlayerHealth playerHealth;
         private GameBridge subscribedBridge;
         private float fireTimer;
+
+        /// <summary>Raised once per volley, however many projectiles it holds.</summary>
+        public static event Action OnAnyWeaponFired;
 
         public WeaponData ActiveWeapon { get; private set; }
         public float DamageMultiplier { get; set; } = 1f;
@@ -108,6 +112,13 @@ namespace ArenaPulse.Player
             {
                 weaponVisualRenderer.sprite = ActiveWeapon.weaponSprite;
             }
+        }
+
+        /// <summary>Clears shots still in flight and readies the weapon, for a run restart.</summary>
+        public void ResetWeapon()
+        {
+            projectilePool.ReturnAll();
+            fireTimer = 0f;
         }
 
         private void Update()
@@ -197,6 +208,8 @@ namespace ArenaPulse.Player
                     projectilePool.Return(instance);
                 }
             }
+
+            OnAnyWeaponFired?.Invoke();
         }
     }
 }

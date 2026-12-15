@@ -13,6 +13,12 @@
 5. **Game Icons** (`kenney.nl/assets/game-icons`) — Core menu, pause/audio controls, lock states, and HUD buttons
 6. **Game Icons Expansion** (`kenney.nl/assets/game-icons-expansion`) — Extended HUD indicators, progression badges, and menu controls
 7. **Board Game Icons** (`kenney.nl/assets/board-game-icons`) — In-game upgrade card and stat icons (hearts, shields, swords, lightning bolts, skulls, crowns)
+8. **Sci-Fi Sounds** (`kenney.nl/assets/sci-fi-sounds`) — Weapon fire, explosions, impacts and boss warnings (`Audio/ScifiSounds/`)
+9. **Interface Sounds** (`kenney.nl/assets/interface-sounds`) — UI click and card select (`Audio/InterfaceSounds/`)
+10. **Music Jingles** (`kenney.nl/assets/music-jingles`) — Level-up, victory and defeat stings (`Audio/MusicJingles/`)
+
+## Audio Credits
+Sound effects and jingles: **Kenney Sci-Fi Sounds**, **Kenney Interface Sounds**, **Kenney Music Jingles** and the SFX in **Kenney Space Shooter Redux**, all CC0 1.0 (Kenney.nl).
 
 ## Initial Catalog IDs (Synced with `InitPayload` & `DatabaseSeeder`)
 - **Weapons (1 equipped):** `weapon_pulse_blaster` (starter), `weapon_arc_lance`, `weapon_nova_orb`

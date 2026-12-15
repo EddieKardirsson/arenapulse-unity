@@ -30,8 +30,14 @@ namespace ArenaPulse.Player
         public bool IsInvulnerable => invulnerabilityTimer > 0f;
         public bool IsDead { get; private set; }
 
+        /// <summary>Blocks all damage, e.g. while a won run is still playing out.</summary>
+        public bool IsDamageImmune { get; set; }
+
         /// <summary>Raised with (currentHealth, maxHealth) on every change, including the initial value.</summary>
         public event Action<float, float> OnHealthChanged;
+
+        /// <summary>Raised only when damage actually lands, unlike OnHealthChanged.</summary>
+        public event Action OnDamaged;
 
         /// <summary>Raised exactly once, when health reaches zero.</summary>
         public event Action OnDied;
@@ -79,13 +85,14 @@ namespace ArenaPulse.Player
 
         public void TakeDamage(float amount)
         {
-            if (IsDead || IsInvulnerable || amount <= 0f)
+            if (IsDead || IsDamageImmune || IsInvulnerable || amount <= 0f)
             {
                 return;
             }
 
             CurrentHealth = Mathf.Clamp(CurrentHealth - amount, 0f, maxHealth);
             OnHealthChanged?.Invoke(CurrentHealth, maxHealth);
+            OnDamaged?.Invoke();
 
             if (CurrentHealth <= 0f)
             {
@@ -131,6 +138,26 @@ namespace ArenaPulse.Player
         {
             maxHealth = baseMaxHealth;
             CurrentHealth = Mathf.Min(CurrentHealth, maxHealth);
+            OnHealthChanged?.Invoke(CurrentHealth, maxHealth);
+        }
+
+        /// <summary>Full revive for a new run: base max health, full HP, not dead, movement restored.</summary>
+        public void ResetHealth()
+        {
+            maxHealth = baseMaxHealth;
+            CurrentHealth = maxHealth;
+            IsDead = false;
+            IsDamageImmune = false;
+            invulnerabilityTimer = 0f;
+            flashTimer = 0f;
+            flashDimmed = false;
+            SetAlpha(1f);
+
+            if (playerController != null)
+            {
+                playerController.enabled = true;
+            }
+
             OnHealthChanged?.Invoke(CurrentHealth, maxHealth);
         }
 
