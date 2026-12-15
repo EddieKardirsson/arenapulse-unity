@@ -133,6 +133,11 @@ namespace ArenaPulse.UI
             }
 
             lastSelectionFrame = Time.frameCount;
+            if (AudioManager.Instance != null)
+            {
+                AudioManager.Instance.PlayUiClick();   // here, so keys 1-3 click too
+            }
+
             UpgradeData chosen = options[index];
             stacks[chosen] = GetStacks(chosen) + 1;
             Apply(chosen);

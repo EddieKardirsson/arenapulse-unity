@@ -76,6 +76,11 @@ namespace ArenaPulse.UI
 
         private void PlayAgain()
         {
+            if (AudioManager.Instance != null)
+            {
+                AudioManager.Instance.PlayUiClick();
+            }
+
             if (gameManager != null)
             {
                 gameManager.RestartRun();

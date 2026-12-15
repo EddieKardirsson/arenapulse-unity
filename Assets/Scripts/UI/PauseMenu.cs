@@ -74,8 +74,17 @@ namespace ArenaPulse.UI
             }
         }
 
+        private static void PlayClick()
+        {
+            if (AudioManager.Instance != null)
+            {
+                AudioManager.Instance.PlayUiClick();
+            }
+        }
+
         private void Resume()
         {
+            PlayClick();
             if (gameManager != null)
             {
                 gameManager.SetPaused(false);
@@ -84,6 +93,7 @@ namespace ArenaPulse.UI
 
         private void Restart()
         {
+            PlayClick();
             if (gameManager != null)
             {
                 gameManager.RestartRun();

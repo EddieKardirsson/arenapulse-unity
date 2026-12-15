@@ -5,13 +5,14 @@ using ArenaPulse.Player;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace ArenaPulse.UI
 {
     /// <summary>
     /// The in-run HUD: health, XP and level, countdown, kill and coin counters, pilot name, pause button
-    /// and the boss health bar.
+    /// the sound mute button (also the M key) and the boss health bar.
     /// Text is only rewritten when a displayed number changes, using TMP's allocation-free numeric SetText.
     /// </summary>
     public class HudController : MonoBehaviour
@@ -49,6 +50,12 @@ namespace ArenaPulse.UI
         [SerializeField] private Sprite pauseSprite;
         [SerializeField] private Sprite resumeSprite;
 
+        [Header("Sound")]
+        [SerializeField] private Button muteButton;
+        [SerializeField] private Image muteIcon;
+        [SerializeField] private Sprite audioOnSprite;
+        [SerializeField] private Sprite audioOffSprite;
+
         [Header("Boss")]
         [SerializeField] private GameObject bossHealthRoot;
         [SerializeField] private Image bossHpFillImage;
@@ -80,6 +87,22 @@ namespace ArenaPulse.UI
             {
                 pauseButton.onClick.AddListener(HandlePauseClicked);
             }
+
+            if (muteButton != null)
+            {
+                muteButton.onClick.AddListener(HandleMuteClicked);
+            }
+        }
+
+        // The HUD stays active under every menu, so M works there too.
+        private void Update()
+        {
+            Keyboard keyboard = Keyboard.current;
+            AudioManager audioManager = AudioManager.Instance;
+            if (keyboard != null && audioManager != null && keyboard.mKey.wasPressedThisFrame)
+            {
+                audioManager.ToggleMute();
+            }
         }
 
         private void OnEnable()
@@ -95,6 +118,7 @@ namespace ArenaPulse.UI
                 gameManager.OnRunStateChanged += HandleRunStateChanged;
             }
 
+            AudioManager.OnMuteChanged += HandleMuteChanged;
             BossController.OnBossSpawned += HandleBossSpawned;
             BossController.OnBossHealthChanged += HandleBossHealthChanged;
             BossController.OnBossDefeated += HandleBossDefeated;
@@ -121,6 +145,7 @@ namespace ArenaPulse.UI
                 gameManager.OnRunStateChanged -= HandleRunStateChanged;
             }
 
+            AudioManager.OnMuteChanged -= HandleMuteChanged;
             BossController.OnBossSpawned -= HandleBossSpawned;
             BossController.OnBossHealthChanged -= HandleBossHealthChanged;
             BossController.OnBossDefeated -= HandleBossDefeated;
@@ -166,6 +191,7 @@ namespace ArenaPulse.UI
 
             GameBridge bridge = GameBridge.Instance;
             ShowPilotName(bridge != null ? bridge.CurrentInitPayload : null);
+            HandleMuteChanged(AudioManager.Instance != null && AudioManager.Instance.IsMuted);
         }
 
         private void HandleHealthChanged(float current, float max)
@@ -311,7 +337,40 @@ namespace ArenaPulse.UI
                 gameManager.TogglePause();
             }
 
-            // A clicked button stays selected, which would let Enter or gamepad A press it again.
+            PlayClick();
+            ClearSelection();
+        }
+
+        private void HandleMuteClicked()
+        {
+            if (AudioManager.Instance != null)
+            {
+                AudioManager.Instance.ToggleMute();
+            }
+
+            PlayClick();   // silent when the click was the one that muted
+            ClearSelection();
+        }
+
+        private void HandleMuteChanged(bool muted)
+        {
+            if (muteIcon != null)
+            {
+                muteIcon.sprite = muted ? audioOffSprite : audioOnSprite;
+            }
+        }
+
+        private static void PlayClick()
+        {
+            if (AudioManager.Instance != null)
+            {
+                AudioManager.Instance.PlayUiClick();
+            }
+        }
+
+        // A clicked button stays selected, which would let Enter or gamepad A press it again.
+        private static void ClearSelection()
+        {
             EventSystem eventSystem = EventSystem.current;
             if (eventSystem != null)
             {

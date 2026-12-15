@@ -36,6 +36,9 @@ namespace ArenaPulse.Player
         /// <summary>Raised with (currentHealth, maxHealth) on every change, including the initial value.</summary>
         public event Action<float, float> OnHealthChanged;
 
+        /// <summary>Raised only when damage actually lands, unlike OnHealthChanged.</summary>
+        public event Action OnDamaged;
+
         /// <summary>Raised exactly once, when health reaches zero.</summary>
         public event Action OnDied;
 
@@ -89,6 +92,7 @@ namespace ArenaPulse.Player
 
             CurrentHealth = Mathf.Clamp(CurrentHealth - amount, 0f, maxHealth);
             OnHealthChanged?.Invoke(CurrentHealth, maxHealth);
+            OnDamaged?.Invoke();
 
             if (CurrentHealth <= 0f)
             {

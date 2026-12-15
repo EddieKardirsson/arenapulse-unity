@@ -1907,6 +1907,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ArenaPulse.Core.GameManager
   defaultRunDuration: 180
+  bossDefeatVictoryDelay: 1.25
+  bossLootAttractDelay: 0.35
   playerHealth: {fileID: 1318230480}
   playerExperience: {fileID: 1318230485}
   playerController: {fileID: 1318230481}
@@ -1929,6 +1931,127 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &343830527
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 343830528}
+  - component: {fileID: 343830531}
+  - component: {fileID: 343830530}
+  - component: {fileID: 343830529}
+  m_Layer: 5
+  m_Name: MuteButton
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &343830528
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 343830527}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1578032425}
+  m_Father: {fileID: 1160907650}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 278, y: -0}
+  m_SizeDelta: {x: 52, y: 52}
+  m_Pivot: {x: 0, y: 1}
+--- !u!114 &343830529
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 343830527}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+  m_Navigation:
+    m_Mode: 0
+    m_WrapAround: 0
+    m_SelectOnUp: {fileID: 0}
+    m_SelectOnDown: {fileID: 0}
+    m_SelectOnLeft: {fileID: 0}
+    m_SelectOnRight: {fileID: 0}
+  m_Transition: 1
+  m_Colors:
+    m_NormalColor: {r: 0.2784314, g: 0.33333334, b: 0.4117647, a: 1}
+    m_HighlightedColor: {r: 0.39215687, g: 0.45490196, b: 0.54509807, a: 1}
+    m_PressedColor: {r: 0.13333334, g: 0.827451, b: 0.93333334, a: 1}
+    m_SelectedColor: {r: 0.2784314, g: 0.33333334, b: 0.4117647, a: 1}
+    m_DisabledColor: {r: 0.11764706, g: 0.16078432, b: 0.23137255, a: 0.5}
+    m_ColorMultiplier: 1
+    m_FadeDuration: 0.1
+  m_SpriteState:
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 0}
+  m_AnimationTriggers:
+    m_NormalTrigger: Normal
+    m_HighlightedTrigger: Highlighted
+    m_PressedTrigger: Pressed
+    m_SelectedTrigger: Selected
+    m_DisabledTrigger: Disabled
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 343830530}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &343830530
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 343830527}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: df60a5f8215a31044a4aee64642708fe, type: 3}
+  m_Type: 1
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1.5
+--- !u!222 &343830531
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 343830527}
+  m_CullTransparentMesh: 1
 --- !u!1 &349499172
 GameObject:
   m_ObjectHideFlags: 0
@@ -20469,6 +20592,130 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 803413101}
   m_CullTransparentMesh: 1
+--- !u!1 &810580758
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 810580760}
+  - component: {fileID: 810580759}
+  m_Layer: 0
+  m_Name: AudioManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &810580759
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 810580758}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49c4965ba9d361f47b030b2371c0f185, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ArenaPulse.Core.AudioManager
+  gameManager: {fileID: 325107729}
+  playerHealth: {fileID: 1318230480}
+  playerExperience: {fileID: 1318230485}
+  weaponFire:
+    clip: {fileID: 8300000, guid: ddb10f1a65c92ef4dbe821d96868be7f, type: 3}
+    volume: 0.22
+    pitch: 1
+    randomizePitch: 1
+    cooldown: 0.05
+    highPriority: 0
+  enemyDefeated:
+    clip: {fileID: 8300000, guid: be88caee10858764c9603989d1e6a39c, type: 3}
+    volume: 0.3
+    pitch: 1
+    randomizePitch: 1
+    cooldown: 0.06
+    highPriority: 0
+  playerDamaged:
+    clip: {fileID: 8300000, guid: 9d496da11ac0d6e4a8a5c0531618f767, type: 3}
+    volume: 0.6
+    pitch: 1
+    randomizePitch: 0
+    cooldown: 0.05
+    highPriority: 1
+  xpCollected:
+    clip: {fileID: 8300000, guid: fca13418dafe3b14982c4dfd6526ab9d, type: 3}
+    volume: 0.3
+    pitch: 1
+    randomizePitch: 1
+    cooldown: 0.05
+    highPriority: 0
+  coinCollected:
+    clip: {fileID: 8300000, guid: 26468bc9600b63d4daadf984d78a45db, type: 3}
+    volume: 0.3
+    pitch: 1
+    randomizePitch: 0
+    cooldown: 0.07
+    highPriority: 0
+  levelUp:
+    clip: {fileID: 8300000, guid: 33e90b879c677304daca37d325143efd, type: 3}
+    volume: 0.6
+    pitch: 1
+    randomizePitch: 0
+    cooldown: 0.1
+    highPriority: 1
+  bossSpawned:
+    clip: {fileID: 8300000, guid: a007205f683520145adc82a8c09a88bc, type: 3}
+    volume: 0.9
+    pitch: 1
+    randomizePitch: 0
+    cooldown: 0
+    highPriority: 1
+  bossDefeated:
+    clip: {fileID: 8300000, guid: 38148821934e17a4886a24eb6b495f54, type: 3}
+    volume: 0.8
+    pitch: 1
+    randomizePitch: 0
+    cooldown: 0
+    highPriority: 1
+  victory:
+    clip: {fileID: 8300000, guid: 59a10b3cdf209b54fb817d4f346ada30, type: 3}
+    volume: 0.75
+    pitch: 1
+    randomizePitch: 0
+    cooldown: 0
+    highPriority: 1
+  defeat:
+    clip: {fileID: 8300000, guid: 4744f089ffc9a0d488ba1b7513681175, type: 3}
+    volume: 0.75
+    pitch: 1
+    randomizePitch: 0
+    cooldown: 0
+    highPriority: 1
+  uiClick:
+    clip: {fileID: 8300000, guid: 57267c114b0be0c4ba6a4d9bd03ea7fc, type: 3}
+    volume: 0.6
+    pitch: 1
+    randomizePitch: 0
+    cooldown: 0.05
+    highPriority: 1
+--- !u!4 &810580760
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 810580758}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &814839184
 GameObject:
   m_ObjectHideFlags: 0
@@ -21512,6 +21759,10 @@ MonoBehaviour:
   pauseIcon: {fileID: 615178043}
   pauseSprite: {fileID: 21300000, guid: 2ecb8a985fc83ed41b9a14ede96a9646, type: 3}
   resumeSprite: {fileID: 21300000, guid: 000440b4a1c7cdb49ac388ceeaefe4b2, type: 3}
+  muteButton: {fileID: 343830529}
+  muteIcon: {fileID: 1578032426}
+  audioOnSprite: {fileID: 21300000, guid: 0074f985124dea744afcc41eb1716e59, type: 3}
+  audioOffSprite: {fileID: 21300000, guid: ed410d0e5c3bb91439bf7773efdd1dc5, type: 3}
   bossHealthRoot: {fileID: 978022003}
   bossHpFillImage: {fileID: 1167263795}
   bossNameText: {fileID: 323807141}
@@ -22378,13 +22629,14 @@ RectTransform:
   m_Children:
   - {fileID: 2060276749}
   - {fileID: 784474197}
+  - {fileID: 343830528}
   - {fileID: 1453839539}
   m_Father: {fileID: 961820502}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: -16, y: -12}
-  m_SizeDelta: {x: 330, y: 52}
+  m_SizeDelta: {x: 390, y: 52}
   m_Pivot: {x: 1, y: 1}
 --- !u!1 &1165967151
 GameObject:
@@ -28598,7 +28850,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 278, y: -0}
+  m_AnchoredPosition: {x: 338, y: 0}
   m_SizeDelta: {x: 52, y: 52}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1453839540
@@ -29738,6 +29990,81 @@ CanvasRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1570494782}
+  m_CullTransparentMesh: 1
+--- !u!1 &1578032424
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1578032425}
+  - component: {fileID: 1578032427}
+  - component: {fileID: 1578032426}
+  m_Layer: 5
+  m_Name: Icon
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1578032425
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1578032424}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 343830528}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 11, y: -11}
+  m_SizeDelta: {x: 30, y: 30}
+  m_Pivot: {x: 0, y: 1}
+--- !u!114 &1578032426
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1578032424}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 0074f985124dea744afcc41eb1716e59, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 1
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &1578032427
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1578032424}
   m_CullTransparentMesh: 1
 --- !u!1 &1592096126
 GameObject:
@@ -32206,3 +32533,4 @@ SceneRoots:
   - {fileID: 645231622}
   - {fileID: 1808762640}
   - {fileID: 325107730}
+  - {fileID: 810580760}

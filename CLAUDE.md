@@ -22,12 +22,12 @@
 ## 3. Project Folder & Asset Layout
 - **`Assets/Kenney/` (CC0 1.0 Assets):**
   - `Assets/Kenney/Art/`: `BoardGameIcons`, `GameIcons`, `GameIconsExpansion`, `ParticlePack`, `SpaceShooterRedux`, `TopDownShooter`, `UIPackSciFi`
-  - `Assets/Kenney/Audio/`: `SpaceShooterRedux`
+  - `Assets/Kenney/Audio/`: `InterfaceSounds`, `MusicJingles`, `ScifiSounds`, `SpaceShooterRedux`
   - `Assets/Kenney/Fonts/`: `SpaceShooterRedux`, `UIPackSciFi`
   - Use the pre-split individual `.png` sprites directly (already imported as `Sprite (2D and UI)` under Universal 2D). Do not write sprite-sheet slicers.
 - **`Assets/Scripts/`:**
   - `Bridge/` — `GameBridge.cs` (`InitPayload`, `RunResultPayload`, JS interop).
-  - `Core/` — `GameManager.cs` (180s run timer, pause/level-up state machine, score/coin tracking), `GameObjectPool.cs`.
+  - `Core/` — `GameManager.cs` (180s run timer, pause/level-up state machine, score/coin tracking), `GameObjectPool.cs`, `AudioManager.cs` (pooled SFX and jingles, mute setting).
   - `Player/` — `PlayerController.cs`, `PlayerHealth.cs`, `PlayerExperience.cs`, `WeaponController.cs`.
   - `Combat/` — `WeaponData.cs` (`ScriptableObject`), `Projectile.cs`, `EnemyData.cs` (`ScriptableObject`), `EnemySpawner.cs`, `EnemyController.cs`, `BossController.cs`, `PickupItem.cs`, `PickupSpawner.cs`, `UpgradeData.cs` (`ScriptableObject`).
   - `UI/` — `HudController.cs`, `LevelUpPanel.cs`, `RunSummaryPanel.cs`, `PauseMenu.cs`.
