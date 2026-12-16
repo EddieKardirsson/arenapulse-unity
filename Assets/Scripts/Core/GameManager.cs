@@ -39,10 +39,15 @@ namespace ArenaPulse.Core
         [SerializeField] private EnemySpawner enemySpawner;
         [SerializeField] private PickupSpawner pickupSpawner;
         [SerializeField] private LevelUpPanel levelUpPanel;
+        [Tooltip("Every perk the Armory can equip. Matched against InitPayload.equippedPerkCodes.")]
+        [SerializeField] private PerkData[] perkCatalog;
 
         private PlayerHealth subscribedHealth;
         private GameBridge subscribedBridge;
         private Rigidbody2D playerBody;
+        private InitPayload activePayload;
+        private float appliedFireRateBonus;
+        private float appliedPickupRadiusBonus;
         private bool bossVictoryPending;
         private bool bossLootAttracted;
         private float bossCelebrationTime;
@@ -122,8 +127,11 @@ namespace ArenaPulse.Core
             // GameBridge may have awoken after our OnEnable; subscribe now if we missed it.
             TrySubscribeBridge();
 
+            // A payload that arrived before the scene booted is used as it is. One that arrives later
+            // (the web app fetches the loadout first) comes through HandleRunInitialized.
             GameBridge bridge = GameBridge.Instance;
-            ApplyDuration(bridge != null ? bridge.CurrentInitPayload : null);
+            UseInitPayload(bridge != null ? bridge.CurrentInitPayload : null);
+            ApplyLoadout();
 
             CurrentState = RunState.Playing;
             Time.timeScale = 1f;
@@ -216,6 +224,12 @@ namespace ArenaPulse.Core
             if (playerHealth != null) playerHealth.ResetHealth();
             if (playerExperience != null) playerExperience.ResetExperience();
             if (levelUpPanel != null) levelUpPanel.ResetUpgrades();
+
+            // The reset above also removed the perk bonuses, so they are applied from scratch.
+            appliedFireRateBonus = 0f;
+            appliedPickupRadiusBonus = 0f;
+            ApplyLoadout();
+
             if (weaponController != null) weaponController.ResetWeapon();
             if (enemySpawner != null) enemySpawner.ResetSpawner();
             if (pickupSpawner != null) pickupSpawner.ResetPickups();
@@ -252,8 +266,7 @@ namespace ArenaPulse.Core
 
         private void GenerateRunResult(bool survived)
         {
-            GameBridge bridge = GameBridge.Instance;
-            InitPayload init = bridge != null ? bridge.CurrentInitPayload : null;
+            InitPayload init = activePayload;
             WeaponData weapon = weaponController != null ? weaponController.ActiveWeapon : null;
 
             LastRunResult = new RunResultPayload
@@ -267,9 +280,7 @@ namespace ArenaPulse.Core
                 coinsEarned = CoinsEarned,
                 score = CurrentScore,
                 finalLevel = playerExperience != null ? playerExperience.CurrentLevel : 1,
-                weaponUsedCode = weapon != null && !string.IsNullOrEmpty(weapon.weaponCode)
-                    ? weapon.weaponCode
-                    : FallbackWeaponCode,
+                weaponUsedCode = WeaponCodeUsed(weapon, init),
                 completedAtUtc = DateTime.UtcNow.ToString("O")
             };
 
@@ -392,10 +403,112 @@ namespace ArenaPulse.Core
                 : defaultRunDuration;
         }
 
+        private void UseInitPayload(InitPayload payload)
+        {
+            activePayload = payload;
+            ApplyDuration(payload);
+            ReportUnknownPerks(payload);
+        }
+
+        /// <summary>
+        /// Equips the payload's weapon and brings the perk bonuses up to date. Safe to call any number of
+        /// times: it only adds the difference to what an earlier call applied.
+        /// </summary>
+        private void ApplyLoadout()
+        {
+            if (weaponController != null)
+            {
+                weaponController.EquipWeaponByCode(activePayload != null ? activePayload.equippedWeaponCode : null);
+            }
+
+            float fireRateBonus = 0f;
+            float pickupRadiusBonus = 0f;
+            if (perkCatalog != null)
+            {
+                for (int i = 0; i < perkCatalog.Length; i++)
+                {
+                    PerkData perk = perkCatalog[i];
+                    if (perk != null && IsPerkEquipped(activePayload, perk.perkCode))
+                    {
+                        fireRateBonus += perk.fireRateBonus;
+                        pickupRadiusBonus += perk.pickupRadiusBonus;
+                    }
+                }
+            }
+
+            if (weaponController != null)
+            {
+                weaponController.FireRateMultiplier += fireRateBonus - appliedFireRateBonus;
+            }
+
+            if (pickupSpawner != null)
+            {
+                pickupSpawner.MagnetRadiusMultiplier += pickupRadiusBonus - appliedPickupRadiusBonus;
+            }
+
+            appliedFireRateBonus = fireRateBonus;
+            appliedPickupRadiusBonus = pickupRadiusBonus;
+        }
+
+        private static bool IsPerkEquipped(InitPayload payload, string perkCode)
+        {
+            string[] codes = payload != null ? payload.equippedPerkCodes : null;
+            if (codes == null || string.IsNullOrEmpty(perkCode))
+            {
+                return false;
+            }
+
+            for (int i = 0; i < codes.Length; i++)
+            {
+                if (codes[i] == perkCode)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        // Tells the developer when the web app equips a perk this build has no data for.
+        private void ReportUnknownPerks(InitPayload payload)
+        {
+            string[] codes = payload != null ? payload.equippedPerkCodes : null;
+            if (codes == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < codes.Length; i++)
+            {
+                bool known = false;
+                for (int j = 0; perkCatalog != null && j < perkCatalog.Length && !known; j++)
+                {
+                    known = perkCatalog[j] != null && perkCatalog[j].perkCode == codes[i];
+                }
+
+                if (!known)
+                {
+                    Debug.LogWarning($"[GameManager] No PerkData for equipped perk '{codes[i]}'; it has no effect.");
+                }
+            }
+        }
+
+        private static string WeaponCodeUsed(WeaponData weapon, InitPayload payload)
+        {
+            if (weapon != null && !string.IsNullOrEmpty(weapon.weaponCode))
+            {
+                return weapon.weaponCode;   // what was really equipped, even if the payload code was unknown
+            }
+
+            return payload != null && !string.IsNullOrEmpty(payload.equippedWeaponCode)
+                ? payload.equippedWeaponCode
+                : FallbackWeaponCode;
+        }
+
         private void HandleRunInitialized(InitPayload payload)
         {
-            ApplyDuration(payload);
-            RestartRun();
+            UseInitPayload(payload);
+            RestartRun();   // a new loadout means a new run; the restart applies it
         }
 
         private void HandleEnemyDied(EnemyController enemy)
