@@ -8,5 +8,9 @@ mergeInto(LibraryManager.library, {
     window.dispatchEvent(
       new CustomEvent("arenapulse:run-completed", { detail: jsonString })
     );
+  },
+
+  NotifyRunRestarted: function () {
+    window.dispatchEvent(new CustomEvent("arenapulse:run-restarted"));
   }
 });

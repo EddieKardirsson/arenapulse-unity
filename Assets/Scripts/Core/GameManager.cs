@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using ArenaPulse.Bridge;
 using ArenaPulse.Combat;
 using ArenaPulse.Player;
@@ -46,6 +47,10 @@ namespace ArenaPulse.Core
         private GameBridge subscribedBridge;
         private Rigidbody2D playerBody;
         private InitPayload activePayload;
+        // Results of runs that ended before the web app had sent their session ID.
+        private readonly Queue<RunResultPayload> heldResults = new Queue<RunResultPayload>();
+        private bool awaitingSessionId;   // the current run was restarted and has no new ID yet
+        private string lastSentSessionId;
         private float appliedFireRateBonus;
         private float appliedPickupRadiusBonus;
         private bool bossVictoryPending;
@@ -205,8 +210,32 @@ namespace ArenaPulse.Core
             SetPaused(CurrentState == RunState.Playing);
         }
 
+        /// <summary>
+        /// Starts over at the player's request. After a finished run the web app is also asked for a new
+        /// session ID, which arrives later through InitializeRun.
+        /// </summary>
         [ContextMenu("Restart Run")]
         public void RestartRun()
+        {
+            bool afterFinishedRun = IsRunOver;
+            ResetRun();
+
+            if (!afterFinishedRun || GameBridge.Instance == null)
+            {
+                return;
+            }
+
+            // Without a session there is nothing to wait for (standalone Editor play).
+            if (activePayload != null && !string.IsNullOrEmpty(activePayload.runSessionId))
+            {
+                awaitingSessionId = true;
+            }
+
+            // Last, because the web app may answer from inside this call.
+            GameBridge.Instance.SendRunRestarted();
+        }
+
+        private void ResetRun()
         {
             ElapsedTimeSeconds = 0f;
             EnemiesDefeated = 0;
@@ -262,6 +291,7 @@ namespace ArenaPulse.Core
             Time.timeScale = 0f;
             GenerateRunResult(survived);   // ready before the state change opens the summary screen
             OnRunStateChanged?.Invoke(CurrentState);
+            DeliverRunResult(LastRunResult);   // last, because the web app may answer from inside this call
         }
 
         private void GenerateRunResult(bool survived)
@@ -275,7 +305,7 @@ namespace ArenaPulse.Core
                     ? init.runSessionId
                     : Guid.NewGuid().ToString(),
                 survived = survived,
-                durationSeconds = Mathf.FloorToInt(ElapsedTimeSeconds),
+                durationSeconds = Mathf.Max(1, Mathf.FloorToInt(ElapsedTimeSeconds)),
                 enemiesDefeated = EnemiesDefeated,
                 coinsEarned = CoinsEarned,
                 score = CurrentScore,
@@ -286,6 +316,29 @@ namespace ArenaPulse.Core
 
             HasRunResult = true;
             OnRunResultGenerated?.Invoke(LastRunResult);
+        }
+
+        // A run still waiting for its session ID would be rejected as a duplicate of the previous one.
+        private void DeliverRunResult(RunResultPayload result)
+        {
+            if (!awaitingSessionId)
+            {
+                SendRunResult(result);
+                return;
+            }
+
+            awaitingSessionId = false;   // the held result now carries this wait
+            result.runSessionId = string.Empty;
+            heldResults.Enqueue(result);
+        }
+
+        private void SendRunResult(RunResultPayload result)
+        {
+            lastSentSessionId = result.runSessionId;
+            if (GameBridge.Instance != null)
+            {
+                GameBridge.Instance.SendRunCompleted(result);
+            }
         }
 
         private void HandleBossDefeated(BossController boss)
@@ -507,8 +560,40 @@ namespace ArenaPulse.Core
 
         private void HandleRunInitialized(InitPayload payload)
         {
+            if (awaitingSessionId || heldResults.Count > 0)
+            {
+                AcceptSessionId(payload);
+                return;
+            }
+
             UseInitPayload(payload);
-            RestartRun();   // a new loadout means a new run; the restart applies it
+            ResetRun();   // a new loadout means a new run; the reset applies it
+        }
+
+        // The answer to NotifyRunRestarted. The player is already playing, so nothing is reset.
+        private void AcceptSessionId(InitPayload payload)
+        {
+            UseInitPayload(payload);
+            ApplyLoadout();
+            OnTimerUpdated?.Invoke(RemainingTimeSeconds, TargetDurationSeconds);
+
+            string sessionId = payload != null ? payload.runSessionId : null;
+            if (string.IsNullOrEmpty(sessionId) || sessionId == lastSentSessionId)
+            {
+                return;   // not a new ID, so keep waiting
+            }
+
+            // Each ID is used once: the oldest unsent result first, otherwise the run being played.
+            if (heldResults.Count > 0)
+            {
+                RunResultPayload held = heldResults.Dequeue();
+                held.runSessionId = sessionId;
+                SendRunResult(held);
+            }
+            else
+            {
+                awaitingSessionId = false;
+            }
         }
 
         private void HandleEnemyDied(EnemyController enemy)

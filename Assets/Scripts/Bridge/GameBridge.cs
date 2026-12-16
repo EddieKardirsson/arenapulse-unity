@@ -43,6 +43,9 @@ namespace ArenaPulse.Bridge
 
         [DllImport("__Internal")]
         private static extern void NotifyRunCompleted(string jsonPtr);
+
+        [DllImport("__Internal")]
+        private static extern void NotifyRunRestarted();
 #endif
 
         private void Awake()
@@ -100,6 +103,19 @@ namespace ArenaPulse.Bridge
             NotifyRunCompleted(json);
 #else
             Debug.Log($"[GameBridge] Editor mode: NotifyRunCompleted -> {json}");
+#endif
+        }
+
+        /// <summary>
+        /// Tells Next.js the player started another run after a finished one, so it can mint a new
+        /// runSessionId and call InitializeRun again.
+        /// </summary>
+        public void SendRunRestarted()
+        {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            NotifyRunRestarted();
+#else
+            Debug.Log("[GameBridge] Editor mode: NotifyRunRestarted()");
 #endif
         }
     }
