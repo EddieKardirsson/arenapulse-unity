@@ -26,15 +26,15 @@
   - `Assets/Kenney/Fonts/`: `SpaceShooterRedux`, `UIPackSciFi`
   - Use the pre-split individual `.png` sprites directly (already imported as `Sprite (2D and UI)` under Universal 2D). Do not write sprite-sheet slicers.
 - **`Assets/Scripts/`:**
-  - `Bridge/` — `GameBridge.cs` (`InitPayload`, `RunResultPayload`, JS interop).
+  - `Bridge/` — `GameBridge.cs` (`InitPayload`, `RunResultPayload`, JS interop: `SendRunCompleted()` once per finished run, `SendRunRestarted()` on restarting after one).
   - `Core/` — `GameManager.cs` (180s run timer, pause/level-up state machine, score/coin tracking), `GameObjectPool.cs`, `AudioManager.cs` (pooled SFX and jingles, mute setting).
   - `Player/` — `PlayerController.cs`, `PlayerHealth.cs`, `PlayerExperience.cs`, `WeaponController.cs`.
-  - `Combat/` — `WeaponData.cs` (`ScriptableObject`), `Projectile.cs`, `EnemyData.cs` (`ScriptableObject`), `EnemySpawner.cs`, `EnemyController.cs`, `BossController.cs`, `PickupItem.cs`, `PickupSpawner.cs`, `UpgradeData.cs` (`ScriptableObject`).
+  - `Combat/` — `WeaponData.cs` (`ScriptableObject`), `Projectile.cs`, `EnemyData.cs` (`ScriptableObject`), `EnemySpawner.cs`, `EnemyController.cs`, `BossController.cs`, `PerkData.cs` (`ScriptableObject`), `PickupItem.cs`, `PickupSpawner.cs`, `UpgradeData.cs` (`ScriptableObject`).
   - `UI/` — `HudController.cs`, `LevelUpPanel.cs`, `RunSummaryPanel.cs`, `PauseMenu.cs`.
 - **`Assets/Sprites/`:** Project-made sprites that the Kenney packs do not cover (e.g. `WhiteSquare.png`).
 - **`Assets/Fonts/`:** TextMesh Pro font assets generated from the Kenney Future fonts.
 - **`Assets/Plugins/WebGL/`:** `ArenaPulseBridge.jslib`.
-- **`Assets/ScriptableObjects/`:** Weapon, perk, enemy, and upgrade definitions.
+- **`Assets/ScriptableObjects/`:** Weapon, perk, enemy, and upgrade definitions (`Weapons/`, `Perks/`, `Enemies/`, `Upgrades/`).
 - **`Assets/Prefabs/` & `Assets/Scenes/`:** Reusable prefabs and the main `ArenaScene.unity`.
 - **`docs/`:** `docs/game-bridge-contract.md` (synchronized with `arenapulse-platform`).
 

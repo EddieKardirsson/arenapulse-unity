@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using ArenaPulse.Bridge;
 using ArenaPulse.Combat;
 using ArenaPulse.Player;
@@ -39,10 +40,19 @@ namespace ArenaPulse.Core
         [SerializeField] private EnemySpawner enemySpawner;
         [SerializeField] private PickupSpawner pickupSpawner;
         [SerializeField] private LevelUpPanel levelUpPanel;
+        [Tooltip("Every perk the Armory can equip. Matched against InitPayload.equippedPerkCodes.")]
+        [SerializeField] private PerkData[] perkCatalog;
 
         private PlayerHealth subscribedHealth;
         private GameBridge subscribedBridge;
         private Rigidbody2D playerBody;
+        private InitPayload activePayload;
+        // Results of runs that ended before the web app had sent their session ID.
+        private readonly Queue<RunResultPayload> heldResults = new Queue<RunResultPayload>();
+        private bool awaitingSessionId;   // the current run was restarted and has no new ID yet
+        private string lastSentSessionId;
+        private float appliedFireRateBonus;
+        private float appliedPickupRadiusBonus;
         private bool bossVictoryPending;
         private bool bossLootAttracted;
         private float bossCelebrationTime;
@@ -122,8 +132,11 @@ namespace ArenaPulse.Core
             // GameBridge may have awoken after our OnEnable; subscribe now if we missed it.
             TrySubscribeBridge();
 
+            // A payload that arrived before the scene booted is used as it is. One that arrives later
+            // (the web app fetches the loadout first) comes through HandleRunInitialized.
             GameBridge bridge = GameBridge.Instance;
-            ApplyDuration(bridge != null ? bridge.CurrentInitPayload : null);
+            UseInitPayload(bridge != null ? bridge.CurrentInitPayload : null);
+            ApplyLoadout();
 
             CurrentState = RunState.Playing;
             Time.timeScale = 1f;
@@ -197,8 +210,32 @@ namespace ArenaPulse.Core
             SetPaused(CurrentState == RunState.Playing);
         }
 
+        /// <summary>
+        /// Starts over at the player's request. After a finished run the web app is also asked for a new
+        /// session ID, which arrives later through InitializeRun.
+        /// </summary>
         [ContextMenu("Restart Run")]
         public void RestartRun()
+        {
+            bool afterFinishedRun = IsRunOver;
+            ResetRun();
+
+            if (!afterFinishedRun || GameBridge.Instance == null)
+            {
+                return;
+            }
+
+            // Without a session there is nothing to wait for (standalone Editor play).
+            if (activePayload != null && !string.IsNullOrEmpty(activePayload.runSessionId))
+            {
+                awaitingSessionId = true;
+            }
+
+            // Last, because the web app may answer from inside this call.
+            GameBridge.Instance.SendRunRestarted();
+        }
+
+        private void ResetRun()
         {
             ElapsedTimeSeconds = 0f;
             EnemiesDefeated = 0;
@@ -216,6 +253,12 @@ namespace ArenaPulse.Core
             if (playerHealth != null) playerHealth.ResetHealth();
             if (playerExperience != null) playerExperience.ResetExperience();
             if (levelUpPanel != null) levelUpPanel.ResetUpgrades();
+
+            // The reset above also removed the perk bonuses, so they are applied from scratch.
+            appliedFireRateBonus = 0f;
+            appliedPickupRadiusBonus = 0f;
+            ApplyLoadout();
+
             if (weaponController != null) weaponController.ResetWeapon();
             if (enemySpawner != null) enemySpawner.ResetSpawner();
             if (pickupSpawner != null) pickupSpawner.ResetPickups();
@@ -248,12 +291,12 @@ namespace ArenaPulse.Core
             Time.timeScale = 0f;
             GenerateRunResult(survived);   // ready before the state change opens the summary screen
             OnRunStateChanged?.Invoke(CurrentState);
+            DeliverRunResult(LastRunResult);   // last, because the web app may answer from inside this call
         }
 
         private void GenerateRunResult(bool survived)
         {
-            GameBridge bridge = GameBridge.Instance;
-            InitPayload init = bridge != null ? bridge.CurrentInitPayload : null;
+            InitPayload init = activePayload;
             WeaponData weapon = weaponController != null ? weaponController.ActiveWeapon : null;
 
             LastRunResult = new RunResultPayload
@@ -262,19 +305,40 @@ namespace ArenaPulse.Core
                     ? init.runSessionId
                     : Guid.NewGuid().ToString(),
                 survived = survived,
-                durationSeconds = Mathf.FloorToInt(ElapsedTimeSeconds),
+                durationSeconds = Mathf.Max(1, Mathf.FloorToInt(ElapsedTimeSeconds)),
                 enemiesDefeated = EnemiesDefeated,
                 coinsEarned = CoinsEarned,
                 score = CurrentScore,
                 finalLevel = playerExperience != null ? playerExperience.CurrentLevel : 1,
-                weaponUsedCode = weapon != null && !string.IsNullOrEmpty(weapon.weaponCode)
-                    ? weapon.weaponCode
-                    : FallbackWeaponCode,
+                weaponUsedCode = WeaponCodeUsed(weapon, init),
                 completedAtUtc = DateTime.UtcNow.ToString("O")
             };
 
             HasRunResult = true;
             OnRunResultGenerated?.Invoke(LastRunResult);
+        }
+
+        // A run still waiting for its session ID would be rejected as a duplicate of the previous one.
+        private void DeliverRunResult(RunResultPayload result)
+        {
+            if (!awaitingSessionId)
+            {
+                SendRunResult(result);
+                return;
+            }
+
+            awaitingSessionId = false;   // the held result now carries this wait
+            result.runSessionId = string.Empty;
+            heldResults.Enqueue(result);
+        }
+
+        private void SendRunResult(RunResultPayload result)
+        {
+            lastSentSessionId = result.runSessionId;
+            if (GameBridge.Instance != null)
+            {
+                GameBridge.Instance.SendRunCompleted(result);
+            }
         }
 
         private void HandleBossDefeated(BossController boss)
@@ -392,10 +456,144 @@ namespace ArenaPulse.Core
                 : defaultRunDuration;
         }
 
+        private void UseInitPayload(InitPayload payload)
+        {
+            activePayload = payload;
+            ApplyDuration(payload);
+            ReportUnknownPerks(payload);
+        }
+
+        /// <summary>
+        /// Equips the payload's weapon and brings the perk bonuses up to date. Safe to call any number of
+        /// times: it only adds the difference to what an earlier call applied.
+        /// </summary>
+        private void ApplyLoadout()
+        {
+            if (weaponController != null)
+            {
+                weaponController.EquipWeaponByCode(activePayload != null ? activePayload.equippedWeaponCode : null);
+            }
+
+            float fireRateBonus = 0f;
+            float pickupRadiusBonus = 0f;
+            if (perkCatalog != null)
+            {
+                for (int i = 0; i < perkCatalog.Length; i++)
+                {
+                    PerkData perk = perkCatalog[i];
+                    if (perk != null && IsPerkEquipped(activePayload, perk.perkCode))
+                    {
+                        fireRateBonus += perk.fireRateBonus;
+                        pickupRadiusBonus += perk.pickupRadiusBonus;
+                    }
+                }
+            }
+
+            if (weaponController != null)
+            {
+                weaponController.FireRateMultiplier += fireRateBonus - appliedFireRateBonus;
+            }
+
+            if (pickupSpawner != null)
+            {
+                pickupSpawner.MagnetRadiusMultiplier += pickupRadiusBonus - appliedPickupRadiusBonus;
+            }
+
+            appliedFireRateBonus = fireRateBonus;
+            appliedPickupRadiusBonus = pickupRadiusBonus;
+        }
+
+        private static bool IsPerkEquipped(InitPayload payload, string perkCode)
+        {
+            string[] codes = payload != null ? payload.equippedPerkCodes : null;
+            if (codes == null || string.IsNullOrEmpty(perkCode))
+            {
+                return false;
+            }
+
+            for (int i = 0; i < codes.Length; i++)
+            {
+                if (codes[i] == perkCode)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        // Tells the developer when the web app equips a perk this build has no data for.
+        private void ReportUnknownPerks(InitPayload payload)
+        {
+            string[] codes = payload != null ? payload.equippedPerkCodes : null;
+            if (codes == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < codes.Length; i++)
+            {
+                bool known = false;
+                for (int j = 0; perkCatalog != null && j < perkCatalog.Length && !known; j++)
+                {
+                    known = perkCatalog[j] != null && perkCatalog[j].perkCode == codes[i];
+                }
+
+                if (!known)
+                {
+                    Debug.LogWarning($"[GameManager] No PerkData for equipped perk '{codes[i]}'; it has no effect.");
+                }
+            }
+        }
+
+        private static string WeaponCodeUsed(WeaponData weapon, InitPayload payload)
+        {
+            if (weapon != null && !string.IsNullOrEmpty(weapon.weaponCode))
+            {
+                return weapon.weaponCode;   // what was really equipped, even if the payload code was unknown
+            }
+
+            return payload != null && !string.IsNullOrEmpty(payload.equippedWeaponCode)
+                ? payload.equippedWeaponCode
+                : FallbackWeaponCode;
+        }
+
         private void HandleRunInitialized(InitPayload payload)
         {
-            ApplyDuration(payload);
-            RestartRun();
+            if (awaitingSessionId || heldResults.Count > 0)
+            {
+                AcceptSessionId(payload);
+                return;
+            }
+
+            UseInitPayload(payload);
+            ResetRun();   // a new loadout means a new run; the reset applies it
+        }
+
+        // The answer to NotifyRunRestarted. The player is already playing, so nothing is reset.
+        private void AcceptSessionId(InitPayload payload)
+        {
+            UseInitPayload(payload);
+            ApplyLoadout();
+            OnTimerUpdated?.Invoke(RemainingTimeSeconds, TargetDurationSeconds);
+
+            string sessionId = payload != null ? payload.runSessionId : null;
+            if (string.IsNullOrEmpty(sessionId) || sessionId == lastSentSessionId)
+            {
+                return;   // not a new ID, so keep waiting
+            }
+
+            // Each ID is used once: the oldest unsent result first, otherwise the run being played.
+            if (heldResults.Count > 0)
+            {
+                RunResultPayload held = heldResults.Dequeue();
+                held.runSessionId = sessionId;
+                SendRunResult(held);
+            }
+            else
+            {
+                awaitingSessionId = false;
+            }
         }
 
         private void HandleEnemyDied(EnemyController enemy)

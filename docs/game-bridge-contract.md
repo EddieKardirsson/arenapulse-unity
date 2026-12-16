@@ -7,7 +7,8 @@ The Next.js frontend (`react-unity-webgl`) and the Unity 6.3 LTS WebGL build com
 1. **Boot & Ready Signal (Unity → Web):** Once the WebGL canvas initializes its scene and `GameBridge` object, Unity invokes `NotifyUnityReady()` in `ArenaPulseBridge.jslib`, dispatching a `window` event (`arenapulse:unity-ready`) to React.
 2. **Run Initialization (Web → Unity):** React fetches the authenticated player's equipped loadout (`GET /api/profile`) and unlocked items (`GET /api/armory`) from `ArenaPulse.Api`, builds an `InitPayload`, and sends it into Unity via `sendMessage("GameBridge", "InitializeRun", jsonString)`.
 3. **Gameplay Loop (Unity Standalone):** Unity runs the 3-minute (180-second) top-down arena survival session locally with zero network calls during combat.
-4. **Run Completion (Unity → Web → Backend):** When the 3-minute timer expires or player HP reaches `0`, Unity serializes a `RunResultPayload` and calls `NotifyRunCompleted(jsonString)` in `ArenaPulseBridge.jslib`, dispatching `arenapulse:run-completed` to React, which `POST`s the payload to `/api/runs` with the user's JWT Bearer token.
+4. **Run Completion (Unity → Web → Backend):** When the boss is defeated, the 3-minute timer expires or player HP reaches `0`, Unity serializes a `RunResultPayload` and calls `NotifyRunCompleted(jsonString)` in `ArenaPulseBridge.jslib`, dispatching `arenapulse:run-completed` to React, which `POST`s the payload to `/api/runs` with the user's JWT Bearer token.
+5. **Play Again (Unity → Web → Unity):** When the player starts another run after a finished one, Unity calls `NotifyRunRestarted()`, dispatching `arenapulse:run-restarted`. React mints a new `runSessionId` and answers with `InitializeRun`. See **Restart & Session IDs** below.
 
 ---
 
@@ -104,7 +105,7 @@ Sent from Unity to React via `NotifyRunCompleted(jsonString)` in `ArenaPulseBrid
 | Field | JSON Type | Description |
 | :--- | :--- | :--- |
 | `runSessionId` | `string` (UUID) | Must match the `runSessionId` passed in `InitPayload`. |
-| `survived` | `boolean` | `true` if the player survived the full `180` seconds; `false` on defeat. |
+| `survived` | `boolean` | `true` on victory: the player survived the full `180` seconds or defeated the boss earlier; `false` on defeat. |
 | `durationSeconds` | `number` | Elapsed survival duration in seconds (`1`–`180`). |
 | `enemiesDefeated` | `number` | Total enemies eliminated during the run. |
 | `coinsEarned` | `number` | Coins collected, to credit to `player_profiles.coin_balance`. |
@@ -140,7 +141,21 @@ Before crediting `CoinsEarned` or persisting a `GameRun` row, `RunService` enfor
 
 ---
 
-## 5. Error & Recovery Handling
+## 5. Restart & Session IDs
+
+`runSessionId` is used for one result only, so every run after the first needs a new one.
+
+- `arenapulse:run-restarted` carries no data. It is sent for **Play Again** after Victory or Defeat, not for a restart from the pause menu (that run sent no result, so its ID is still unused).
+- React must answer **every** `run-restarted` event with one `InitializeRun` carrying a new, non-empty `runSessionId` and the current loadout.
+- Unity does not wait: the new run is already being played. While Unity is waiting for an ID, `InitializeRun` updates the session ID, loadout, pilot name and duration **without** resetting the run. At any other time it starts a new run.
+- A run that ends before its ID arrives is held in Unity and sent once the ID arrives, so `run-completed` can fire late. Held results are lost if the page is closed first.
+- A repeated or empty `runSessionId` is not accepted as the new ID.
+
+**Server validation still to change:** `POST /api/runs` requires `DurationSeconds >= 180` when `Survived == true` (see section 4), which rejects boss-kill victories. It has to accept a shorter duration for them.
+
+---
+
+## 6. Error & Recovery Handling
 
 - **Invalid JSON from Unity:** If `JSON.parse(event.detail)` throws in React, log the malformed payload and display a non-blocking retry/return-to-hub banner without crashing the page.
 - **Transient API Failure on `POST /api/runs`:** Cache the serialized `RunResultPayload` in `sessionStorage` until `POST /api/runs` returns HTTP `200`/`201` (or `409 Conflict` if already recorded), allowing the player to retry submission if Render is waking from cold start.

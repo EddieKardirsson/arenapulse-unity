@@ -1916,6 +1916,9 @@ MonoBehaviour:
   enemySpawner: {fileID: 1533438081}
   pickupSpawner: {fileID: 177923210}
   levelUpPanel: {fileID: 645231618}
+  perkCatalog:
+  - {fileID: 11400000, guid: ba340084a7ef3374bbb71d397c0c304d, type: 2}
+  - {fileID: 11400000, guid: bbcc046756887b74e952db7228b99920, type: 2}
 --- !u!4 &325107730
 Transform:
   m_ObjectHideFlags: 0
