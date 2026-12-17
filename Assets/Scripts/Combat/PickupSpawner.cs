@@ -97,7 +97,10 @@ namespace ArenaPulse.Combat
             Vector2 origin = enemy.transform.position;
             Drop(xpGemPool, xpGems, data.xpReward, origin);
 
-            if (data.coinReward > 0 && Random.value <= data.coinDropChance)
+            // Rolled for every kill, so the nth kill of a daily run always gets the same number.
+            GameManager manager = GameManager.Instance;
+            float coinRoll = manager != null ? manager.NextValue(RunStream.Loot) : Random.value;
+            if (data.coinReward > 0 && coinRoll <= data.coinDropChance)
             {
                 Drop(coinPool, coins, data.coinReward, origin);
             }

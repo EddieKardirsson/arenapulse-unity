@@ -17,6 +17,19 @@ namespace ArenaPulse.Core
     }
 
     /// <summary>
+    /// The independent random streams of a run. Separate, so that how often one system draws (which can
+    /// depend on how the player moves) never changes what another one gets.
+    /// </summary>
+    public enum RunStream
+    {
+        Enemies,
+        SpawnPoints,
+        BossSpawn,
+        Cards,
+        Loot
+    }
+
+    /// <summary>
     /// Owns the run: state, timer, kill and coin counters, score, pause, victory/defeat and restart.
     /// </summary>
     public class GameManager : MonoBehaviour
@@ -27,6 +40,12 @@ namespace ArenaPulse.Core
         private const int VictoryBonus = 1000;
 
         private const string FallbackWeaponCode = "weapon_pulse_blaster";
+
+        // One per RunStream, in order. Changing them changes what every daily seed plays like.
+        private static readonly uint[] StreamSalts =
+        {
+            0x1B873593u, 0x7E95761Eu, 0x4CF5AD43u, 0xD6E8FEB8u, 0xA2AA033Bu
+        };
 
         [SerializeField] private float defaultRunDuration = 180f;
         [Tooltip("Time between the boss dying and the victory screen.")]
@@ -51,6 +70,7 @@ namespace ArenaPulse.Core
         private readonly Queue<RunResultPayload> heldResults = new Queue<RunResultPayload>();
         private bool awaitingSessionId;   // the current run was restarted and has no new ID yet
         private string lastSentSessionId;
+        private readonly System.Random[] runStreams = new System.Random[StreamSalts.Length];
         private float appliedFireRateBonus;
         private float appliedPickupRadiusBonus;
         private bool bossVictoryPending;
@@ -69,6 +89,12 @@ namespace ArenaPulse.Core
         public bool IsRunOver => CurrentState == RunState.Victory || CurrentState == RunState.Defeat;
         public RunResultPayload LastRunResult { get; private set; }
         public bool HasRunResult { get; private set; }
+
+        /// <summary>Mode of the run being played (not necessarily of the newest InitPayload).</summary>
+        public string RunMode { get; private set; } = GameBridge.StandardMode;
+
+        /// <summary>Daily seed the run being played was built from; 0 if it is not seeded.</summary>
+        public int RunSeed { get; private set; }
 
         public event Action<RunState> OnRunStateChanged;
 
@@ -136,6 +162,7 @@ namespace ArenaPulse.Core
             // (the web app fetches the loadout first) comes through HandleRunInitialized.
             GameBridge bridge = GameBridge.Instance;
             UseInitPayload(bridge != null ? bridge.CurrentInitPayload : null);
+            SeedRunStreams();
             ApplyLoadout();
 
             CurrentState = RunState.Playing;
@@ -210,6 +237,55 @@ namespace ArenaPulse.Core
             SetPaused(CurrentState == RunState.Playing);
         }
 
+        /// <summary>Gameplay randomness in [minInclusive, maxExclusive). Cosmetics use UnityEngine.Random.</summary>
+        public int NextRange(RunStream stream, int minInclusive, int maxExclusive) =>
+            Stream(stream).Next(minInclusive, maxExclusive);
+
+        /// <summary>Gameplay randomness between 0 and 1.</summary>
+        public float NextValue(RunStream stream) => (float)Stream(stream).NextDouble();
+
+        public float NextFloat(RunStream stream, float min, float max) => Mathf.Lerp(min, max, NextValue(stream));
+
+        private System.Random Stream(RunStream stream)
+        {
+            if (runStreams[(int)stream] == null)
+            {
+                SeedRunStreams();   // drawn from before Start, or lost in an Editor script reload
+            }
+
+            return runStreams[(int)stream];
+        }
+
+        // A daily run with a seed replays the same sequences every time; any other run gets new ones.
+        private void SeedRunStreams()
+        {
+            bool daily = activePayload != null && activePayload.mode == GameBridge.DailyMode;
+            RunMode = daily ? GameBridge.DailyMode : GameBridge.StandardMode;
+            RunSeed = daily ? activePayload.seed : 0;
+
+            int baseSeed = RunSeed != 0 ? RunSeed : Guid.NewGuid().GetHashCode();
+            for (int i = 0; i < runStreams.Length; i++)
+            {
+                runStreams[i] = new System.Random(MixSeed((uint)baseSeed ^ StreamSalts[i]));
+            }
+
+            Debug.Log($"[GameManager] Run RNG: mode={RunMode}, seed={RunSeed}");
+        }
+
+        // MurmurHash3 finalizer: neighbouring inputs (consecutive days) give unrelated seeds.
+        private static int MixSeed(uint value)
+        {
+            unchecked
+            {
+                value ^= value >> 16;
+                value *= 0x85EBCA6Bu;
+                value ^= value >> 13;
+                value *= 0xC2B2AE35u;
+                value ^= value >> 16;
+                return (int)(value & 0x7FFFFFFFu);
+            }
+        }
+
         /// <summary>
         /// Starts over at the player's request. After a finished run the web app is also asked for a new
         /// session ID, which arrives later through InitializeRun.
@@ -237,6 +313,7 @@ namespace ArenaPulse.Core
 
         private void ResetRun()
         {
+            SeedRunStreams();   // before anything can draw, so a daily run replays from the start
             ElapsedTimeSeconds = 0f;
             EnemiesDefeated = 0;
             CoinsEarned = 0;

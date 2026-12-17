@@ -264,9 +264,12 @@ namespace ArenaPulse.UI
             }
 
             options.Clear();
+            GameManager manager = GameManager.Instance;
             while (options.Count < cards.Length && eligible.Count > 0)
             {
-                int pick = UnityEngine.Random.Range(0, eligible.Count);
+                int pick = manager != null
+                    ? manager.NextRange(RunStream.Cards, 0, eligible.Count)
+                    : UnityEngine.Random.Range(0, eligible.Count);
                 options.Add(eligible[pick]);
                 eligible.RemoveAt(pick);
             }

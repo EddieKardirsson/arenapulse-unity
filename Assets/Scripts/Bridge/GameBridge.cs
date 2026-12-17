@@ -14,6 +14,9 @@ namespace ArenaPulse.Bridge
         public string[] equippedPerkCodes;
         public string[] unlockedItemCodes;
         public int targetDurationSeconds;
+        public string mode;          // "standard" or "daily"; normalized on arrival
+        public int seed;             // daily challenge seed; 0 means none
+        public string dailySeedId;
     }
 
     [Serializable]
@@ -32,6 +35,9 @@ namespace ArenaPulse.Bridge
 
     public class GameBridge : MonoBehaviour
     {
+        public const string StandardMode = "standard";
+        public const string DailyMode = "daily";
+
         public static GameBridge Instance { get; private set; }
 
         public InitPayload CurrentInitPayload { get; private set; }
@@ -82,7 +88,14 @@ namespace ArenaPulse.Bridge
             }
 
             CurrentInitPayload = JsonUtility.FromJson<InitPayload>(jsonPayload);
-            Debug.Log($"[GameBridge] Run initialized: session={CurrentInitPayload?.runSessionId}, weapon={CurrentInitPayload?.equippedWeaponCode}");
+            if (CurrentInitPayload != null)
+            {
+                // Missing, empty or unknown modes all play as standard.
+                bool daily = string.Equals(CurrentInitPayload.mode, DailyMode, StringComparison.OrdinalIgnoreCase);
+                CurrentInitPayload.mode = daily ? DailyMode : StandardMode;
+            }
+
+            Debug.Log($"[GameBridge] Run initialized: session={CurrentInitPayload?.runSessionId}, weapon={CurrentInitPayload?.equippedWeaponCode}, mode={CurrentInitPayload?.mode}, seed={CurrentInitPayload?.seed}");
             OnRunInitialized?.Invoke(CurrentInitPayload);
         }
 
