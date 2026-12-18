@@ -23,6 +23,7 @@ namespace ArenaPulse.Combat
         private const float EarlyPhaseEnd = 45f;
         private const float MidPhaseEnd = 110f;
         private const int SpawnPointAttempts = 16;
+        private const float RetryStep = 0.618034f;   // golden ratio: retries spread along the edges
 
         [SerializeField] private EnemySpawnEntry[] spawnEntries;
         [SerializeField] private Transform playerTransform;
@@ -194,7 +195,7 @@ namespace ArenaPulse.Combat
                 return;
             }
 
-            GameObject instance = bossPool.Get(PickSpawnPoint(), Quaternion.identity);
+            GameObject instance = bossPool.Get(PickSpawnPoint(RunStream.BossSpawn), Quaternion.identity);
             if (!instance.TryGetComponent(out activeBoss))
             {
                 bossPool.Return(instance);
@@ -218,7 +219,7 @@ namespace ArenaPulse.Combat
                 return false;
             }
 
-            GameObject instance = pools[index].Get(PickSpawnPoint(), Quaternion.identity);
+            GameObject instance = pools[index].Get(PickSpawnPoint(RunStream.SpawnPoints), Quaternion.identity);
             if (!instance.TryGetComponent(out EnemyController enemy))
             {
                 pools[index].Return(instance);
@@ -244,7 +245,7 @@ namespace ArenaPulse.Combat
                 return -1;
             }
 
-            float roll = Random.value * total;
+            float roll = NextValue(RunStream.Enemies) * total;
             int last = -1;
             for (int i = 0; i < pools.Length; i++)
             {
@@ -262,7 +263,7 @@ namespace ArenaPulse.Combat
                 }
             }
 
-            return last;   // Random.value can be exactly 1
+            return last;   // the roll can be exactly 1
         }
 
         private float SelectableWeight(int index)
@@ -285,9 +286,13 @@ namespace ArenaPulse.Combat
         /// <summary>
         /// A point just outside the camera view, inside the arena, and away from the player.
         /// Only view edges whose off-screen line lies inside the arena are used.
+        /// Always takes exactly two numbers from the stream, however many attempts are needed.
         /// </summary>
-        private Vector2 PickSpawnPoint()
+        private Vector2 PickSpawnPoint(RunStream stream)
         {
+            float sideRoll = NextValue(stream);
+            float alongRoll = NextValue(stream);
+
             Vector2 view = mainCamera.transform.position;
             float halfHeight = mainCamera.orthographicSize;
             float offsetX = halfHeight * mainCamera.aspect + offscreenMargin;
@@ -302,19 +307,21 @@ namespace ArenaPulse.Combat
             Vector2 player = playerTransform.position;
             float minSqrDistance = minDistanceFromPlayer * minDistanceFromPlayer;
 
+            int firstSide = Mathf.Min((int)(sideRoll * sideCount), sideCount - 1);
             for (int attempt = 0; attempt < SpawnPointAttempts && sideCount > 0; attempt++)
             {
-                int side = validSides[Random.Range(0, sideCount)];
+                int side = validSides[(firstSide + attempt) % sideCount];
+                float along = Mathf.Repeat(alongRoll + attempt * RetryStep, 1f);
                 Vector2 point;
                 if (side < 2)
                 {
                     point.x = side == 0 ? view.x - offsetX : view.x + offsetX;
-                    point.y = Mathf.Clamp(Random.Range(view.y - offsetY, view.y + offsetY),
+                    point.y = Mathf.Clamp(Mathf.Lerp(view.y - offsetY, view.y + offsetY, along),
                         arenaSpawnMin.y, arenaSpawnMax.y);
                 }
                 else
                 {
-                    point.x = Mathf.Clamp(Random.Range(view.x - offsetX, view.x + offsetX),
+                    point.x = Mathf.Clamp(Mathf.Lerp(view.x - offsetX, view.x + offsetX, along),
                         arenaSpawnMin.x, arenaSpawnMax.x);
                     point.y = side == 2 ? view.y - offsetY : view.y + offsetY;
                 }
@@ -326,6 +333,12 @@ namespace ArenaPulse.Combat
             }
 
             return FarthestPerimeterPoint(player);
+        }
+
+        private static float NextValue(RunStream stream)
+        {
+            GameManager manager = GameManager.Instance;
+            return manager != null ? manager.NextValue(stream) : Random.value;
         }
 
         // Fallback for extreme aspect ratios: the arena corner opposite the player.

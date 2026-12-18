@@ -54,6 +54,7 @@
 - **Zero Per-Frame Allocations:** Never call `GetComponent`, `FindObjectOfType`, `Camera.main`, or LINQ inside `Update()` or `FixedUpdate()`. Cache references in `Awake()`/`Start()`.
 - **2D Physics Layers:** Configure and use dedicated layers (`Player`, `Enemy`, `PlayerProjectile`, `Pickup`, `Wall`) with collision matrix filtering so projectiles never collide with pickups or other player projectiles.
 - **Data-Driven Design:** Define weapons, enemies, and level-up upgrades as `ScriptableObject` assets so stats can be tuned without modifying code.
+- **Run-Scoped Gameplay RNG:** Gameplay randomness (enemy types, spawn points, upgrade cards, coin drops) comes from `GameManager`'s per-`RunStream` `System.Random`s, never `UnityEngine.Random`, which is for cosmetics only. In `"daily"` mode with a non-zero `seed`, the streams are rebuilt from that seed on every run start and restart; otherwise each run gets a new seed. Each stream is separate, so a new random gameplay system needs its own `RunStream` and salt.
 
 ---
 

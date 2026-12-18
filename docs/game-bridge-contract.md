@@ -5,10 +5,10 @@
 The Next.js frontend (`react-unity-webgl`) and the Unity 6.3 LTS WebGL build communicate exclusively via serialized **camelCase JSON strings** across two decoupled directions:
 
 1. **Boot & Ready Signal (Unity → Web):** Once the WebGL canvas initializes its scene and `GameBridge` object, Unity invokes `NotifyUnityReady()` in `ArenaPulseBridge.jslib`, dispatching a `window` event (`arenapulse:unity-ready`) to React.
-2. **Run Initialization (Web → Unity):** React fetches the authenticated player's equipped loadout (`GET /api/profile`) and unlocked items (`GET /api/armory`) from `ArenaPulse.Api`, builds an `InitPayload`, and sends it into Unity via `sendMessage("GameBridge", "InitializeRun", jsonString)`.
+2. **Run Initialization (Web → Unity):** React opens a run session (`POST /api/runs/start`), fetches the authenticated player's equipped loadout (`GET /api/profile`) and unlocked items (`GET /api/armory`) from `ArenaPulse.Api`, builds an `InitPayload`, and sends it into Unity via `sendMessage("GameBridge", "InitializeRun", jsonString)`.
 3. **Gameplay Loop (Unity Standalone):** Unity runs the 3-minute (180-second) top-down arena survival session locally with zero network calls during combat.
-4. **Run Completion (Unity → Web → Backend):** When the boss is defeated, the 3-minute timer expires or player HP reaches `0`, Unity serializes a `RunResultPayload` and calls `NotifyRunCompleted(jsonString)` in `ArenaPulseBridge.jslib`, dispatching `arenapulse:run-completed` to React, which `POST`s the payload to `/api/runs` with the user's JWT Bearer token.
-5. **Play Again (Unity → Web → Unity):** When the player starts another run after a finished one, Unity calls `NotifyRunRestarted()`, dispatching `arenapulse:run-restarted`. React mints a new `runSessionId` and answers with `InitializeRun`. See **Restart & Session IDs** below.
+4. **Run Completion (Unity → Web → Backend):** When the boss is defeated, the 3-minute timer expires or player HP reaches `0`, Unity serializes a `RunResultPayload` and calls `NotifyRunCompleted(jsonString)` in `ArenaPulseBridge.jslib`, dispatching `arenapulse:run-completed` to React, which `POST`s the payload to `/api/runs/complete` with the user's JWT Bearer token.
+5. **Play Again (Unity → Web → Unity):** When the player starts another run after a finished one, Unity calls `NotifyRunRestarted()`, dispatching `arenapulse:run-restarted`. React gets a new `runSessionId` from `POST /api/runs/start` and answers with `InitializeRun`. See **Restart & Session IDs** below.
 
 ---
 
@@ -62,9 +62,14 @@ Sent from Next.js to Unity via `sendMessage("GameBridge", "InitializeRun", JSON.
     "perk_magnet_core",
     "perk_overclock_coil"
   ],
-  "targetDurationSeconds": 180
+  "targetDurationSeconds": 180,
+  "mode": "daily",
+  "seed": 20261217,
+  "dailySeedId": "5b0c7a92-1f3e-4d68-a4b1-9c2e6f8d0a37"
 }
 ```
+
+For a standard run, `mode` is `"standard"` and `seed` and `dailySeedId` are **left out**: `JsonUtility` cannot hold a `null` number, so React must not send `null`.
 
 ### Field Reference (`InitPayload`)
 
@@ -77,12 +82,17 @@ Sent from Next.js to Unity via `sendMessage("GameBridge", "InitializeRun", JSON.
 | `equippedPerkCodes` | `string[]` | Codes of the equipped perks (`0`–`2` entries). |
 | `unlockedItemCodes` | `string[]` | Codes of all weapons and perks the player has unlocked. |
 | `targetDurationSeconds` | `number` | Run survival goal in seconds (`180`). |
+| `mode` | `string`, optional | `"standard"` or `"daily"`. Unity treats a missing or empty value as `"standard"`. |
+| `seed` | `number`, optional | Daily challenge seed (32-bit integer, `yyyyMMdd` of the UTC day). Missing or `0` means no fixed seed. |
+| `dailySeedId` | `string` (UUID), optional | The day's challenge ID. Missing or empty outside daily runs. |
+
+`mode`, `seed` and `dailySeedId` are copied from the `POST /api/runs/start` response and default as above, so standalone and older builds keep working. Consecutive days have consecutive seeds, so Unity should pass `seed` through a deterministic mixer before giving it to `System.Random`.
 
 ---
 
 ## 4. Direction 2: Unity → Web → Backend (`RunResultPayload`)
 
-Sent from Unity to React via `NotifyRunCompleted(jsonString)` in `ArenaPulseBridge.jslib`, then submitted to `POST /api/runs`.
+Sent from Unity to React via `NotifyRunCompleted(jsonString)` in `ArenaPulseBridge.jslib`, then submitted to `POST /api/runs/complete`.
 
 ### Canonical JSON Example
 
@@ -106,7 +116,7 @@ Sent from Unity to React via `NotifyRunCompleted(jsonString)` in `ArenaPulseBrid
 | :--- | :--- | :--- |
 | `runSessionId` | `string` (UUID) | Must match the `runSessionId` passed in `InitPayload`. |
 | `survived` | `boolean` | `true` on victory: the player survived the full `180` seconds or defeated the boss earlier; `false` on defeat. |
-| `durationSeconds` | `number` | Elapsed survival duration in seconds (`1`–`180`). |
+| `durationSeconds` | `number` | Elapsed survival duration in seconds (`1`–`185`, see the bounds below). |
 | `enemiesDefeated` | `number` | Total enemies eliminated during the run. |
 | `coinsEarned` | `number` | Coins collected, to credit to `player_profiles.coin_balance`. |
 | `score` | `number` | Final run score used for leaderboard ranking. |
@@ -114,30 +124,41 @@ Sent from Unity to React via `NotifyRunCompleted(jsonString)` in `ArenaPulseBrid
 | `weaponUsedCode` | `string` | Code of the primary weapon used during the run. |
 | `completedAtUtc` | `string` (ISO-8601) | UTC timestamp when the run ended. |
 
-### Server-Side Validation Bounds (`POST /api/runs`)
-Before crediting `CoinsEarned` or persisting a `GameRun` row, `RunService` enforces:
-- `RunSessionId` is non-empty and no `game_runs` row has it as its `id` (prevents duplicate replay submissions).
-- `DurationSeconds` is between `1` and `185` (180s run cap + 5s clock tolerance); if `Survived == true`, `DurationSeconds >= 180`.
-- `EnemiesDefeated`, `CoinsEarned`, and `Score` are `>= 0` and within plausible upper bounds (`EnemiesDefeated <= 5000`, `CoinsEarned <= 5000`, `Score <= 500000`).
-- `FinalLevel` is between `1` and `100`, and `WeaponUsedCode` is a `Weapon` item owned by the authenticated player.
+### Server-Side Validation Bounds (`POST /api/runs/complete`)
+Before crediting `coinsEarned` or completing the `game_runs` row, `RunService` enforces:
+- `runSessionId` is a run opened by the authenticated player (`400` otherwise) that is not yet completed (`409` otherwise).
+- `durationSeconds` is between `1` and `185` (180s run cap + 5s clock tolerance). A victory may be shorter than `180` (boss kill).
+- `enemiesDefeated`, `coinsEarned`, and `score` are `>= 0` and within plausible upper bounds (`enemiesDefeated <= 5000`, `coinsEarned <= 5000`, `score <= 500000`).
+- `finalLevel` is between `1` and `100`, and `weaponUsedCode` is a `Weapon` item owned by the authenticated player.
+
+A successful completion returns `200`:
+
+```json
+{
+  "runId": "8f3c2e1a-6b4d-4c9a-9e12-3a7b5d8c1f04",
+  "coinsAwarded": 215,
+  "newCoinBalance": 715,
+  "isNewBestScore": true
+}
+```
+
+`isNewBestScore` compares against the player's earlier runs of the same `mode`.
 
 ### Persistence Mapping (`game_runs`)
 
 | Payload Field | Column | Notes |
 | :--- | :--- | :--- |
-| `runSessionId` | `id` | The primary key blocks duplicate submissions. |
+| `runSessionId` | `id` | Created by `/start`; completing it a second time is rejected. |
 | `survived` | `victory` | |
 | `durationSeconds` | `survival_seconds` | |
 | `enemiesDefeated` | `kills` | |
 | `coinsEarned` | `coins_earned` | |
 | `score` | `score` | |
-| `completedAtUtc` | `completed_at` | |
+| `completedAtUtc` | — | Not stored; `completed_at` is the server's clock. |
 | `finalLevel` | — | Validation only; not stored. |
 | `weaponUsedCode` | — | Validation only; not stored. |
 
-`user_id` comes from the JWT, never from the payload, and `is_validated` is set by the server after the checks above.
-
-**Known gap (daily challenge):** `game_runs` also has `mode`, `seed_used`, `daily_seed_id`, and `started_at`, but neither payload carries a mode or seed. They stay outside this contract until the server defines how a run is started and trusted.
+`user_id` comes from the JWT, never from the payload, and `is_validated` is set by the server after the checks above. `mode`, `seed_used`, `daily_seed_id` and `started_at` are set by `/start` and never changed by completion, so a daily run started at `23:59 UTC` and finished after midnight counts for the day it started.
 
 ---
 
@@ -151,11 +172,53 @@ Before crediting `CoinsEarned` or persisting a `GameRun` row, `RunService` enfor
 - A run that ends before its ID arrives is held in Unity and sent once the ID arrives, so `run-completed` can fire late. Held results are lost if the page is closed first.
 - A repeated or empty `runSessionId` is not accepted as the new ID.
 
-**Server validation still to change:** `POST /api/runs` requires `DurationSeconds >= 180` when `Survived == true` (see section 4), which rejects boss-kill victories. It has to accept a shorter duration for them.
-
 ---
 
 ## 6. Error & Recovery Handling
 
 - **Invalid JSON from Unity:** If `JSON.parse(event.detail)` throws in React, log the malformed payload and display a non-blocking retry/return-to-hub banner without crashing the page.
-- **Transient API Failure on `POST /api/runs`:** Cache the serialized `RunResultPayload` in `sessionStorage` until `POST /api/runs` returns HTTP `200`/`201` (or `409 Conflict` if already recorded), allowing the player to retry submission if Render is waking from cold start.
+- **Transient API Failure on `POST /api/runs/complete`:** Cache the serialized `RunResultPayload` in `sessionStorage` until `POST /api/runs/complete` returns HTTP `200`/`201` (or `409 Conflict` if already recorded), allowing the player to retry submission if Render is waking from cold start.
+
+---
+
+## 7. Run Session, Daily Challenge & Leaderboard API
+
+### `POST /api/runs/start` (JWT)
+The body is optional. No body, `{}` or `{ "mode": "standard" }` opens a standard run; any other `mode` returns `400`.
+
+Request:
+
+```json
+{ "mode": "daily" }
+```
+
+Response (`201`):
+
+```json
+{
+  "runSessionId": "8f3c2e1a-6b4d-4c9a-9e12-3a7b5d8c1f04",
+  "mode": "daily",
+  "seed": 20261217,
+  "dailySeedId": "5b0c7a92-1f3e-4d68-a4b1-9c2e6f8d0a37"
+}
+```
+
+A standard run returns `"seed": null` and `"dailySeedId": null`. The server chooses the seed; values sent by the client are ignored.
+
+### `GET /api/daily-challenge` (public)
+
+```json
+{
+  "dailySeedId": "5b0c7a92-1f3e-4d68-a4b1-9c2e6f8d0a37",
+  "date": "2026-12-17",
+  "seed": 20261217,
+  "nextResetAtUtc": "2026-12-18T00:00:00Z"
+}
+```
+
+### `GET /api/leaderboard` (public)
+- `limit`: default `10`, clamped to `1`–`50`.
+- `mode`: `standard` (default) or `daily`.
+- `date`: `YYYY-MM-DD`; selects the daily board, today (UTC) when omitted. Ignored for `standard`.
+
+An invalid `mode` or `date` returns `400`. The response is `{ "mode", "date", "seed", "entries": [...] }`; `date` and `seed` are `null` on the standard board, and `seed` is `null` for a date with no challenge.
